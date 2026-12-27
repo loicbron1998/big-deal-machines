@@ -174,8 +174,6 @@ const anat=(()=>{
       const row=(c,k)=>`<div><div>${NM[c]}<span>${k?'Principal':'Secondaire'}</span></div><div class="t"><i${k?'':' class="z"'} style="width:${k?100:50}%"></i></div></div>`;
       return {duo:fig(FM,'face')+fig(BM,'dos'),bars:p1.map(c=>row(c,1)).join('')+p2.map(c=>row(c,0)).join('')};
     };
-    // tracés bruts, pour les stickers
-    F.traces=codes=>[FM,BM].map(V=>({base,repos:pick(V,c=>!codes.includes(c)),actif:pick(V,c=>codes.includes(c))}));
     return F;
 })();
 const muscles=id=>{const a=anat(id);$('duo').innerHTML=a.duo;$('mb').innerHTML=a.bars};
@@ -232,6 +230,5 @@ if(!installee&&(ios||/Android/.test(navigator.userAgent)))$('inst').hidden=false
 $('inst').onclick=async()=>{if(invite){invite.prompt();const c=await invite.userChoice;invite=null;if(c.outcome==='accepted')$('inst').hidden=true}else{$('pios').hidden=!ios;$('pand').hidden=ios;$('aide').showModal()}};
 $('afermer').onclick=()=>$('aide').close();$('aide').onclick=e=>{if(e.target===$('aide'))$('aide').close()};
 if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.BigDeal={M,ORD,by,draw,anat};
 list();route();
 }
