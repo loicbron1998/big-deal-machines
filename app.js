@@ -235,16 +235,16 @@ let under='',vue='';
 function route(){
   const h=location.hash.slice(1),m=by(h),was=cur;cur=m||null;
   if(!m)under=h;
-  const v=under==='scanner'?'scan':under==='favoris'?'favs':under==='contact'||under==='story'?under:'home',S=$('fiche');
-  for(const s of['home','scan','favs','story','contact'])$(s).hidden=s!==v;
+  const v=under==='scanner'?'scan':under==='favoris'?'favs':under==='contact'||under==='story'||under==='actus'?under:'home',S=$('fiche');
+  for(const s of['home','scan','actus','favs','story','contact'])$(s).hidden=s!==v;
   // changement d'onglet : le contenu arrive du côté où l'on va
-  const T=['home','favs','story','contact'],nav=document.querySelector('nav');nav.classList.toggle('fixe',!vue);nav.style.setProperty('--i',Math.max(0,T.indexOf(v)));
+  const T=['home','actus','favs','story','contact'],nav=document.querySelector('nav');nav.classList.toggle('fixe',!vue);nav.style.setProperty('--i',Math.max(0,T.indexOf(v)));
   if(vue&&v!==vue&&!calm.matches){const d=T.indexOf(v)>T.indexOf(vue)?1:-1;$(v).animate([{opacity:0,transform:`translateX(${d*36}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.3,1)'})}
   vue=v;
   if(!m){$('clip').innerHTML='';if(S.open)S.close()}
-  document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.go===(v==='favs'?'favoris':v==='contact'||v==='story'?v:'machines');on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
+  document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.go===(v==='favs'?'favoris':v==='contact'||v==='story'||v==='actus'?v:'machines');on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
   // après une fiche, on ne rallume pas seul : le même code serait relu aussitôt
-  if(v==='scan'&&!m&&!was){if(!flux)allumer()}else eteindre();favUI();
+  if(v==='scan'&&!m&&!was){if(!flux)allumer()}else eteindre();favUI();if(v==='actus'&&!m)actusLues();
   if(m){clock=0;const film=m.video||m.yt;for(const x of['anim','barre','prov'])$(x).hidden=!!film;$('clip').hidden=!film;
     $('clip').innerHTML=m.yt?`<iframe src="https://www.youtube-nocookie.com/embed/${m.yt}?rel=0&playsinline=1" title="Vidéo : ${m.n}" allow="fullscreen; encrypted-media" allowfullscreen></iframe>`:m.video?`<video src="${m.video}" controls playsinline preload="metadata"></video>`:'';
     $('fn').textContent=m.n;$('fm').textContent=m.m;muscles(m.id);$('fr').innerHTML=li(m.r);$('fe').innerHTML=li(m.e);$('fx').innerHTML=li(m.x);$('fqr').innerHTML=qr(m.id);options(m);$('film').setAttribute('aria-label','Démonstration : '+m.n);icon();frame();if(playing&&!was)start();if(m!==was)passage(S)}
@@ -262,6 +262,20 @@ $('raz').onclick=()=>{grp='Tous';typ=ALL;$('q').value='';list()};
 $('go').onclick=allumer;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&flux)eteindre()});
 $('play').onclick=()=>{playing=!playing;icon();if(playing)start()};
+// ---- actualités : écrites dans actus.js
+const suisse=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Zurich'}).format(new Date()); // AAAA-MM-JJ
+const enCours=()=>{const j=suisse();return ACTUS.filter(a=>a.date<=j&&(!a.fin||a.fin>=j)).sort((a,b)=>a.date<b.date?1:-1)},cleActu=a=>a.date+'|'+a.titre;
+const dateFr=d=>new Intl.DateTimeFormat('fr-CH',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(d+'T00:00:00Z')).replace(/^1 /,'1er ');
+let lues=[];try{lues=JSON.parse(localStorage.getItem('bdg-actus'))||[]}catch(e){}
+const ech=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const lienSur=u=>/^(https:\/\/|tel:|mailto:)/.test(u||'')?u:'';
+function actusUI(){
+  const l=enCours(),neuves=l.filter(a=>!lues.includes(cleActu(a)));$('noactu').hidden=l.length>0;
+  $('actul').innerHTML=l.map(a=>`<article class="actu">${a.photo?`<img src="${ech(a.photo)}" alt="" loading="lazy">`:''}<div><small>${dateFr(a.date)}${neuves.includes(a)?'<em>Nouveau</em>':''}</small><h2>${ech(a.titre)}</h2><p>${ech(a.texte||'').replace(/\n/g,'<br>')}</p>${lienSur(a.lien)?`<a class="cta" href="${ech(a.lien)}" target="_blank" rel="noopener">${ech(a.bouton||'En savoir plus')}</a>`:''}</div></article>`).join('');
+  $('point').hidden=$('annonce').hidden=!neuves.length;if(neuves.length)$('annt').textContent=neuves[0].titre;
+  document.querySelector('nav [data-go=actus]').setAttribute('aria-label',neuves.length?`Actus, ${neuves.length} nouvelle${neuves.length>1?'s':''}`:'Actus')}
+// ouvrir la rubrique éteint le point rouge ; « Nouveau » reste visible jusqu'à la prochaine visite
+function actusLues(){actusUI();lues=enCours().map(cleActu);garde('bdg-actus',lues);$('point').hidden=$('annonce').hidden=true}
 // ---- gardé sur le natel du client, jamais envoyé
 const garde=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},relire=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 let notes=relire('bdg-notes',{}),nt=0;try{localStorage.removeItem('bdg-seance')}catch(e){}
@@ -295,8 +309,8 @@ $('afermer').onclick=()=>$('aide').close();$('aide').onclick=e=>{if(e.target===$
 if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // horaires : tous les jours de 5 h à 23 h, à l'heure suisse
 const OUVRE=5,FERME=23;
-function horaire(){const h=+new Intl.DateTimeFormat('fr-CH',{hour:'2-digit',hourCycle:'h23',timeZone:'Europe/Zurich'}).formatToParts(new Date()).find(p=>p.type==='hour').value,on=h>=OUVRE&&h<FERME;
-  document.querySelectorAll('.etat').forEach(e=>{e.classList.toggle('on',on);e.textContent=on?`Ouvert jusqu’à ${FERME} h`:`Fermé, ouvre à ${OUVRE} h`})}
+function horaire(){const h=+new Intl.DateTimeFormat('fr-CH',{hour:'2-digit',hourCycle:'h23',timeZone:'Europe/Zurich'}).formatToParts(new Date()).find(p=>p.type==='hour').value,clos=FERMETURES.includes(suisse()),on=!clos&&h>=OUVRE&&h<FERME;
+  document.querySelectorAll('.etat').forEach(e=>{e.classList.toggle('on',on);e.textContent=on?`Ouvert jusqu’à ${FERME} h`:clos?'Fermé aujourd’hui':`Fermé, ouvre à ${OUVRE} h`})}
 horaire();setInterval(horaire,6e4);document.addEventListener('visibilitychange',horaire);
-list();vusUI();route();
+list();vusUI();actusUI();route();
 }
