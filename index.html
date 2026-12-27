@@ -19,10 +19,11 @@
 <div id="app">
 <main id="view" tabindex="-1">
 <section id="home">
-  <div class="hero" role="img" aria-label="Le gorille Big Deal Gym peint sur le mur de la salle"><canvas id="decor" hidden></canvas><span>Version d’essai</span></div>
+  <div class="hero" role="img" aria-label="Le gorille Big Deal Gym peint sur le mur de la salle"><span>Version d’essai</span></div>
+  <div class="bulle"><div><small>Le mot du gorille</small><p id="mot" aria-live="polite"></p><button id="motautre">Une autre phrase</button></div>
+    <button id="motpart" aria-label="Partager cette phrase en image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Partager</span></button></div>
   <div class="lead"><h1>Scanne ta machine</h1><p>Touche Scanner en bas à droite : la démonstration s'ouvre tout de suite. Ou choisis un exercice dans la liste.</p>
   <button class="inst" id="inst" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Installer l’app sur mon téléphone</button></div>
-  <figure class="mot"><img src="images/gorille-sticker.webp" alt=""><figcaption><small>Le mot du gorille</small><p id="mot"></p></figcaption></figure>
   <div class="pad">
     <input id="q" type="search" placeholder="Chercher un exercice ou un muscle" aria-label="Chercher un exercice ou un muscle">
     <div class="filters"><label class="sel">Partie du corps<select id="fcorps"></select></label><label class="sel">Engin<select id="fengin"></select></label></div>
@@ -44,7 +45,7 @@
 <section id="favs" hidden><div class="pad"><h1>Favoris</h1><p id="nofav" style="margin:14px 0 20px;color:var(--soft)">Rien ici pour l'instant. Touche le cœur en haut à droite d'un exercice pour l'ajouter.</p><div class="grid" id="favlist" style="margin-top:18px"></div></div></section>
 <section id="story" hidden><div class="pad">
   <h1>Ta story</h1><p class="note" style="font-size:15px;margin-top:4px">Choisis un visuel, télécharge-le et pose-le sur ta photo.</p>
-  <div class="fonds" id="familles" role="group" aria-label="Type de visuel"><button data-g="patch">Patchs</button><button data-g="large">Visuels larges</button><button data-g="saison" hidden></button></div>
+  <div class="fonds" id="familles" role="group" aria-label="Type de visuel"><button data-g="patch">Patchs</button><button data-g="large">Visuels larges</button></div>
   <div class="apercu" id="apercu"><canvas id="rendu" role="img" aria-label="Aperçu du sticker"></canvas></div>
   <div class="choixs" id="modeles" role="group" aria-label="Modèle de sticker"></div>
   <label class="sel" id="ltexte">Ton texte, si tu veux<input id="stexte" maxlength="22" placeholder="Aucun texte" autocomplete="off"></label>
@@ -95,11 +96,17 @@
 <ol id="pios"><li>Ouvre cette page dans <b>Safari</b>.</li><li>Touche <b>Partager</b>, le carré avec une flèche vers le haut.</li><li>Choisis <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.</li></ol>
 <ol id="pand"><li>Ouvre cette page dans <b>Chrome</b>.</li><li>Touche le menu <b>⋮</b> en haut à droite.</li><li>Choisis <b>Ajouter à l’écran d’accueil</b> ou <b>Installer l’application</b>.</li></ol>
 <button class="cta" id="afermer">J’ai compris</button></dialog>
+<dialog id="motfen" aria-labelledby="mt">
+  <div class="mtop"><h2 id="mt">Ton visuel</h2><button id="mautre">Autre phrase</button><button id="mfermer" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+  <div id="mapercu"><canvas id="mrendu" role="img"></canvas></div>
+  <div id="mstyles" role="group" aria-label="Style du visuel"><button data-m="mur"><canvas></canvas>Mur</button><button data-m="affiche"><canvas></canvas>Affiche</button><button data-m="sticker"><canvas></canvas>Sticker</button></div>
+  <button class="cta" id="mpartager">Partager</button><button class="inst" id="mtele">Télécharger</button>
+  <p class="note" id="mmot" role="status"></p>
+</dialog>
 <script src="lib/qrcode.js"></script>
 <script src="exercices.js"></script>
 <script src="app.js"></script>
-<script src="mots.js"></script>
-<script src="saisons.js"></script>
 <script src="story.js"></script>
+<script src="mots.js"></script>
 </body>
 </html>

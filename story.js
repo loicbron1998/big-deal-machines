@@ -2,7 +2,7 @@
 // Onglet Story : visuels PNG à fond transparent, dessinés sur le téléphone. Rien n'est envoyé ni enregistré.
 {
 const $=i=>document.getElementById(i),ROUGE='#e3120b',VIF='#ff4a3d',NOIR='#0b0b0c',W=1600;
-const images={};let choix=Saison.id?'s-gorille':'p-decoupe',pret=null,blob=null,tour=0;
+const images={};let choix='p-decoupe',pret=null,blob=null,tour=0;
 const image=src=>new Promise((ok,non)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=non;i.src=src});
 const toile=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const police=(x,t)=>{x.font=`${t}px Anton, Impact, sans-serif`;x.textBaseline='middle'};
@@ -144,40 +144,37 @@ function disque(x,cx,cy,R){
 // dessine un élément avec un liseré autour
 function contourer(x,f,w,h,e,couleur){const a=toile(w,h);f(a.getContext('2d'));const b=toile(w,h),y=b.getContext('2d');y.drawImage(a,0,0);y.globalCompositeOperation='source-in';y.fillStyle=couleur;y.fillRect(0,0,w,h);for(let i=0;i<24;i++)x.drawImage(b,Math.cos(i*Math.PI/12)*e,Math.sin(i*Math.PI/12)*e);x.drawImage(a,0,0)}
 // contour blanc, comme un autocollant découpé
-const parId=id=>dessiner(MODELES[id]);
-function dessiner(d){
-  const w=d.w,h=typeof d.h==='function'?d.h():d.h;
-  const B=22,brut=toile(w+2*B,h+2*B),x=brut.getContext('2d');x.translate(B,B);d.f(x,d.patch?images:w,h);
+function dessiner(id){
+  const d=MODELES[id],w=d.w,h=typeof d.h==='function'?d.h():d.h;
+  const B=22,brut=toile(w+2*B,h+2*B),x=brut.getContext('2d');x.translate(B,B);d.f(x,w,h);
   const om=toile(brut.width,brut.height),o=om.getContext('2d');o.drawImage(brut,0,0);o.globalCompositeOperation='source-in';o.fillStyle='#fff';o.fillRect(0,0,om.width,om.height);
   const c=toile(brut.width,brut.height),y=c.getContext('2d');for(let i=0;i<32;i++)y.drawImage(om,Math.cos(i*Math.PI/16)*(B-6),Math.sin(i*Math.PI/16)*(B-6));
   y.drawImage(brut,0,0);return c;
 }
 const ordre=['decoupe','disque','neon','mur','street','peinture','retro','glitch'];
-return Object.fromEntries(ordre.map(i=>['p-'+i,{nom:MODELES[i].nom,fixe:!MODELES[i].champ,vide:true,rendu:()=>parId(i)}]).concat(Object.entries(Saison.STICKERS).filter(([,d])=>d.patch).map(([i,d])=>[i,{nom:d.nom,fixe:true,rendu:()=>dessiner(d)}])));
+return Object.fromEntries(ordre.map(i=>['p-'+i,{nom:MODELES[i].nom,fixe:!MODELES[i].champ,vide:true,rendu:()=>dessiner(i)}]));
 })();
-const TOUT={...PATCHS,...MODELES,...Object.fromEntries(Object.entries(Saison.STICKERS).filter(([,d])=>!d.patch).map(([i,d])=>[i,{...d,fixe:true,f:x=>d.f(x,images)}]))};
-const famille=()=>choix.startsWith('p-')?'patch':choix.startsWith('s-')?'saison':'large';
+const TOUT={...PATCHS,...MODELES},estPatch=()=>choix.startsWith('p-');
 function visuel(id){const d=TOUT[id];if(d.rendu)return d.rendu();const c=toile(W,typeof d.h==='function'?d.h():d.h);d.f(c.getContext('2d'));return c}
 const dire=t=>$('smot').textContent=t;
 async function rendre(){const moi=++tour;blob=null;await preparer();if(moi!==tour)return;const s=visuel(choix),r=$('rendu');r.width=s.width;r.height=s.height;r.getContext('2d').drawImage(s,0,0);const b=await new Promise(ok=>r.toBlob(ok,'image/png'));if(moi===tour)blob=b}
 function preparer(){return pret||(pret=Promise.all([...['logo','gorille','mot','trait'].map(n=>image(`images/${n}-sticker.webp`).then(i=>images[n]=i)),document.fonts.load('80px Anton','AÉ')]).catch(e=>{pret=null;throw e}))}
 let serie=0;
 async function vignettes(){const moi=++serie;await preparer();for(const id of liste()){await new Promise(o=>setTimeout(o,20));if(moi!==serie)return;const s=visuel(id),c=$('modeles').querySelector(`[data-s=${id}] canvas`);const k=320/Math.max(s.width,s.height);c.width=s.width*k;c.height=s.height*k;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(s,0,0,c.width,c.height)}}
-const maj=()=>{document.querySelectorAll('#modeles button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===choix));$('ltexte').hidden=!!TOUT[choix].fixe;$('story').classList.toggle('patchs',famille()==='patch');$('story').classList.toggle('saison',famille()==='saison');document.querySelectorAll('#familles button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===famille()));dire('');rendre().catch(()=>dire('Le visuel n’a pas pu se charger. Vérifie ta connexion et réessaie.'))};
-const liste=()=>Object.keys(TOUT).filter(i=>i.startsWith('p-')?famille()==='patch':i.startsWith('s-')?famille()==='saison':famille()==='large');
-{const b=document.querySelector('#familles [data-g=saison]');b.hidden=!Saison.id;b.textContent=Saison.nom;$('familles').classList.toggle('trois',!!Saison.id)}
+const maj=()=>{document.querySelectorAll('#modeles button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===choix));$('ltexte').hidden=!!TOUT[choix].fixe;$('story').classList.toggle('patchs',estPatch());document.querySelectorAll('#familles button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.g==='patch')===estPatch()));dire('');rendre().catch(()=>dire('Le visuel n’a pas pu se charger. Vérifie ta connexion et réessaie.'))};
+const liste=()=>Object.keys(estPatch()?PATCHS:MODELES);
 const menu=()=>{$('modeles').innerHTML=liste().map(i=>`<button data-s="${i}"><canvas></canvas><span>${TOUT[i].nom}</span></button>`).join('')};menu();
-const dernier={patch:'p-decoupe',large:'signature',saison:'s-gorille'};
-$('familles').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.g===famille())return;dernier[famille()]=choix;choix=dernier[b.dataset.g];menu();maj();vignettes().catch(()=>{})};
+const dernier={patch:'p-decoupe',large:'signature'};
+$('familles').onclick=e=>{const b=e.target.closest('button');if(!b||(b.dataset.g==='patch')===estPatch())return;dernier[estPatch()?'patch':'large']=choix;choix=dernier[b.dataset.g];menu();maj();vignettes().catch(()=>{})};
 $('modeles').onclick=e=>{const b=e.target.closest('button');if(b){choix=b.dataset.s;maj()}};
 let att=0;$('stexte').oninput=()=>{blob=null;clearTimeout(att);att=setTimeout(()=>{maj();vignettes().catch(()=>{})},250)};
-const fichier=()=>new File([blob],`big-deal-${choix.replace(/^p-/,'patch-').replace(/^s-/,Saison.id+'-')}.png`,{type:'image/png'}),attendre=async()=>{for(let i=0;i<50&&!blob;i++)await new Promise(o=>setTimeout(o,60))};
+const fichier=()=>new File([blob],`big-deal-${choix.replace('p-','patch-')}.png`,{type:'image/png'}),attendre=async()=>{for(let i=0;i<50&&!blob;i++)await new Promise(o=>setTimeout(o,60))};
 // sur iPhone, le téléchargement passe par le menu de partage, où se trouve « Enregistrer l’image »
 const iphone=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 $('senreg').onclick=async()=>{
   if(!blob)await attendre();if(!blob)return dire('Le visuel n’est pas prêt. Réessaie dans un instant.');
   if(iphone&&navigator.canShare&&navigator.canShare({files:[fichier()]})){try{await navigator.share({files:[fichier()]});return}catch(e){if(e.name==='AbortError')return}}
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`big-deal-${choix.replace(/^p-/,'patch-').replace(/^s-/,Saison.id+'-')}.png`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);dire('Visuel téléchargé.')};
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`big-deal-${choix.replace('p-','patch-')}.png`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);dire('Visuel téléchargé.')};
 let vu=false;const ouvrir=()=>{if(location.hash==='#story'&&!vu){vu=true;maj();vignettes().catch(()=>{vu=false})}};
 addEventListener('hashchange',ouvrir);ouvrir();
 }
