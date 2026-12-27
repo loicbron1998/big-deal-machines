@@ -4,7 +4,29 @@
 // Les autres champs dessinent l'animation, affichée tant qu'il n'y a pas de vidéo.
 // L'id est imprimé dans le QR code : ne jamais le changer une fois l'autocollant collé.
 // a = position de départ, b = position d'arrivée des mains / pieds
+// photo:1 = la vraie machine, dans images/machines/<id>.webp (grande) et <id>-p.webp (petite)
+// neuf = étiquette « Nouveau » jusqu'à cette date
 const EXERCICES=[
+{id:'hip-thrust-guide',n:'Hip thrust guidé',g:'Jambes',t:'Machine',photo:1,neuf:'2027-02-28',m:'Fessiers, ischio-jambiers',
+ r:['Charge les deux côtés de la même façon.','Place le boudin sur le pli des hanches.','Repère comment libérer et bloquer la barre avant de commencer.'],
+ e:['Cale le haut du dos contre le dossier et pose les pieds à plat sur la plateforme.','Pousse dans les talons et monte les hanches en soufflant.','Serre les fessiers une seconde en haut.','Redescends en contrôlant.'],
+ x:['Cambrer le bas du dos en haut','Pousser sur la pointe des pieds','Rejeter la tête en arrière']},
+{id:'hip-extension',n:'Hip extension',g:'Jambes',t:'Machine',photo:1,neuf:'2027-02-28',m:'Fessiers, ischio-jambiers, bas du dos',
+ r:['Règle les coussins juste sous le pli des hanches.','Cale les chevilles sous les boudins, pieds à plat sur l’appui.'],
+ e:['Pars le corps droit, abdos serrés.','Descends le buste en pliant aux hanches, dos plat.','Remonte en serrant les fessiers et en soufflant.','Arrête quand le corps est aligné.'],
+ x:['Arrondir le dos en bas','Remonter plus haut que la ligne du corps','Donner de l’élan']},
+{id:'hip-thrust-debout',n:'Hip thrust debout',g:'Jambes',t:'Machine',photo:1,neuf:'2027-02-28',m:'Ischio-jambiers, fessiers',
+ r:['Règle la hauteur du boudin sur le pli des hanches.','Commence sans charge pour sentir le trajet.'],
+ e:['Place-toi debout, le boudin contre les hanches, et tiens les poignées.','Recule les hanches en gardant le dos plat.','Pousse les hanches vers l’avant en soufflant.','Serre les fessiers, puis reviens lentement.'],
+ x:['Arrondir le dos','Cambrer en fin de poussée','Tirer avec les bras']},
+{id:'kickback-pendulum',n:'Kickback pendulum',g:'Jambes',t:'Machine',photo:1,neuf:'2027-02-28',m:'Fessiers, ischio-jambiers',
+ r:['Règle les coussins pour avoir le buste bien calé.','Commence léger, une jambe après l’autre.'],
+ e:['Appuie le buste contre les coussins et tiens les poignées.','Pousse la jambe vers l’arrière en soufflant.','Serre le fessier une seconde.','Reviens lentement sans lâcher la charge.'],
+ x:['Cambrer le bas du dos','Tourner le bassin','Lancer la jambe']},
+{id:'rdl-fentes-bulgares',n:'RDL et fentes bulgares',g:'Jambes',t:'Machine',photo:1,neuf:'2027-02-28',m:'Fessiers, ischio-jambiers, quadriceps',
+ r:['Charge les deux bras de la machine de la même façon.','Pour les fentes, pose le pied arrière sur le boudin.'],
+ e:['RDL : tiens les poignées, genoux légèrement pliés, dos plat.','RDL : recule les hanches, puis remonte en serrant les fessiers.','Fentes : descends à la verticale, genou avant dans l’axe du pied.','Fentes : pousse dans le talon avant pour remonter, puis change de jambe.'],
+ x:['Arrondir le dos','Laisser le genou rentrer','Pousser sur la jambe arrière']},
 {id:'presse-cuisses',n:'Presse à cuisses',g:'Jambes',m:'Quadriceps, fessiers, ischio-jambiers',hot:['thigh'],hip:[120,140],sh:[86,100],hand:[[112,142],[112,142]],foot:[[172,120],[205,110]],cue:['Pousse','Reviens'],
  r:['Règle le siège pour avoir les genoux pliés à environ 90°.','Choisis une charge légère pour la première série.'],
  e:['Pose les pieds à plat, écartés à la largeur du bassin.','Plaque le dos et le bassin contre le dossier.','Pousse avec tout le pied en soufflant.','Arrête juste avant de tendre complètement les genoux.','Reviens lentement en inspirant.'],

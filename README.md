@@ -7,6 +7,7 @@ Aucun serveur, aucun compte. Les favoris restent sur le téléphone et les image
 ## Modifier le contenu
 
 - **Exercices, textes, vidéos** : `exercices.js`. Pour une vidéo, ajouter `video:'videos/dips.mp4'` ou `yt:'identifiant YouTube'` à l'exercice.
+- **Photos des machines** : `images/machines/<id>.webp` et `<id>-p.webp`, avec `photo:1` dans `exercices.js`. Une vidéo ajoutée plus tard prend la place de la photo.
 - **Actualités et jours de fermeture** : `actus.js`, avec le modèle à copier en haut du fichier. Les photos vont dans `images/actus/`.
 - **Favoris, notes, derniers vus** : gardés sur le téléphone du client (`localStorage`), jamais envoyés.
 - **Horaires** : `OUVRE` et `FERME` à la fin de `app.js`, et le texte de l'onglet Contact dans `index.html`.

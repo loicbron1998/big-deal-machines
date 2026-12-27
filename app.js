@@ -132,7 +132,8 @@ function draw(m,t,f=.1){
   return s;
 }
 const qr=id=>{if(!window.qrcode)return'';const q=qrcode(0,'M');q.addData(BASE+'#'+id);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})};
-const card=m=>`<div class="mc"><button class="m" data-go="${m.id}"><svg viewBox="0 -12 320 212" aria-hidden="true">${draw(m,.35)}</svg><i>${m.t}</i><b>${m.n}</b><span>${m.m}</span></button><button class="hz" data-fav="${m.id}" aria-pressed="${favs.includes(m.id)}" aria-label="${m.n} : favori"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500S3 14.800 3 8.700A4.700 4.700 0 0 1 12 7a4.700 4.700 0 0 1 9 1.700C21 14.800 12 20.500 12 20.500z"/></svg></button></div>`;
+const photo=(m,g)=>`images/machines/${m.id}${g?'':'-p'}.webp`,suisse=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Zurich'}).format(new Date()),neuf=m=>m.neuf&&m.neuf>=suisse(); // date suisse, AAAA-MM-JJ
+const card=m=>`<div class="mc"><button class="m" data-go="${m.id}">${m.photo?`<img src="${photo(m)}" alt="" loading="lazy">`:`<svg viewBox="0 -12 320 212" aria-hidden="true">${draw(m,.35)}</svg>`}${neuf(m)?'<i class="neuf">Nouveau</i>':`<i>${m.t}</i>`}<b>${m.n}</b><span>${m.m}</span></button><button class="hz" data-fav="${m.id}" aria-pressed="${favs.includes(m.id)}" aria-label="${m.n} : favori"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500S3 14.800 3 8.700A4.700 4.700 0 0 1 12 7a4.700 4.700 0 0 1 9 1.700C21 14.800 12 20.500 12 20.500z"/></svg></button></div>`;
 let favs=[];try{favs=JSON.parse(localStorage.getItem('bdg-favs'))||[]}catch(e){}
 const ALL='Tous',ENG=['Machine','Poulie','Barre et haltères','Poids du corps','Cardio'];
 let grp='Tous',typ=ALL,cur=null,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches,clock=0,last=0;
@@ -171,10 +172,11 @@ function favUI(){document.querySelectorAll('#list [data-fav]').forEach(b=>b.setA
 const li=a=>a.map(x=>`<li>${x}</li>`).join('');
 const icon=()=>{$('play').innerHTML=playing?'<svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M5 2l16 10L5 22z"/></svg>';$('play').setAttribute('aria-label',playing?'Pause':'Lecture')};
 function frame(){
+  if(cur.photo)return;
   const p=clock/3.6,f=p%1,t=f<.4?f/.4:f<.5?1:f<.95?1-(f-.5)/.45:0,e=t*t*(3-2*t);
   $('film').innerHTML=draw(cur,e,f);$('cue').textContent=cur.cue[f<.5?0:1];$('prog').style.width=p/3*100+'%';
 }
-function tick(now){if(!cur||!playing)return;clock=(clock+Math.min(.05,(now-last)/1000))%10.8;last=now;frame();requestAnimationFrame(tick)}
+function tick(now){if(!cur||cur.photo||!playing)return;clock=(clock+Math.min(.05,(now-last)/1000))%10.8;last=now;frame();requestAnimationFrame(tick)}
 const start=()=>{last=performance.now();requestAnimationFrame(tick)};
 let MUS;const anat=(()=>{
     const O = [[0,30],[9,48],[10,62],[30,73],[47,78],[57,94],[61,120],[63,142],[68,160],[74,180],[75,204],[73,222],[78,238],[73,252],[65,246],[64,224],[57,196],[52,166],[46,142],[42,122],[39,136],[34,160],[32,178],[36,198],[42,216],[45,244],[42,276],[36,304],[38,330],[34,358],[26,388],[33,404],[28,411],[14,409],[13,388],[11,356],[10,330],[12,305],[7,270],[3,238],[0,230]];
@@ -208,7 +210,7 @@ let MUS;const anat=(()=>{
     const two = (P) => sm(P.map(([x, y]) => [100 + x, y]), 0.15) + sm(P.map(([x, y]) => [100 - x, y]), 0.15);
     const base = sm([...O.map(([x, y]) => [100 + x, y]), ...O.slice(1, -1).reverse().map(([x, y]) => [100 - x, y])], 0.13) + 'M100 6C112 6 118 16 117 29C116 43 109 53 100 53C91 53 84 43 83 29C82 16 88 6 100 6Z';
     const pick = (M, keys) => Object.keys(M).filter(keys).map((c) => M[c].map(two).join('')).join('');
-    const W = MUS = { 'presse-cuisses': 'qua glu/ham add', 'leg-extension': 'qua/', 'leg-curl': 'ham/cal', 'squat-guide': 'qua glu/ham low abs', 'hip-thrust': 'glu/ham qua', 'souleve-roumain': 'ham glu/low fore', 'goblet-squat': 'qua glu/ham abs', fentes: 'qua glu/ham gme', mollets: 'cal/', abducteurs: 'gme/glu', adducteurs: 'add/', 'kickback-poulie': 'glu/ham', 'tirage-vertical': 'lat/bic mid rdel', 'rowing-assis': 'mid lat/bic rdel trap', lombaires: 'low/glu ham', 'souleve-de-terre': 'low glu ham/qua lat trap fore', 'rowing-barre': 'mid lat/bic rdel low', tractions: 'lat/bic mid fore', 'tirage-serre': 'lat/bic mid', 'presse-pectoraux': 'pec/tri del', 'developpe-couche': 'pec/tri del', 'developpe-incline': 'pec/del tri', butterfly: 'pec/del', 'croise-poulies': 'pec/del', dips: 'pec tri/del', pompes: 'pec/tri del abs', 'presse-epaules': 'del/tri trap', 'developpe-epaules-halteres': 'del/tri trap', 'elevations-laterales': 'del/rdel trap', oiseau: 'rdel/mid trap', 'face-pull-poulie': 'rdel/trap mid', 'biceps-poulie': 'bic/fore', 'triceps-poulie': 'tri/', 'curl-halteres': 'bic/fore', 'barre-front': 'tri/', crunch: 'abs/obl', planche: 'abs/obl low glu', 'releve-jambes': 'abs/obl', 'crunch-sol': 'abs/obl', velo: 'qua/glu cal ham', tapis: 'qua cal/glu ham', elliptique: 'qua glu/ham cal', rameur: 'lat mid qua/glu ham bic low' };
+    const W = MUS = { 'presse-cuisses': 'qua glu/ham add', 'leg-extension': 'qua/', 'leg-curl': 'ham/cal', 'squat-guide': 'qua glu/ham low abs', 'hip-thrust': 'glu/ham qua', 'hip-thrust-guide': 'glu/ham qua', 'hip-extension': 'glu ham/low', 'hip-thrust-debout': 'ham glu/low', 'kickback-pendulum': 'glu/ham', 'rdl-fentes-bulgares': 'glu ham/qua low', 'souleve-roumain': 'ham glu/low fore', 'goblet-squat': 'qua glu/ham abs', fentes: 'qua glu/ham gme', mollets: 'cal/', abducteurs: 'gme/glu', adducteurs: 'add/', 'kickback-poulie': 'glu/ham', 'tirage-vertical': 'lat/bic mid rdel', 'rowing-assis': 'mid lat/bic rdel trap', lombaires: 'low/glu ham', 'souleve-de-terre': 'low glu ham/qua lat trap fore', 'rowing-barre': 'mid lat/bic rdel low', tractions: 'lat/bic mid fore', 'tirage-serre': 'lat/bic mid', 'presse-pectoraux': 'pec/tri del', 'developpe-couche': 'pec/tri del', 'developpe-incline': 'pec/del tri', butterfly: 'pec/del', 'croise-poulies': 'pec/del', dips: 'pec tri/del', pompes: 'pec/tri del abs', 'presse-epaules': 'del/tri trap', 'developpe-epaules-halteres': 'del/tri trap', 'elevations-laterales': 'del/rdel trap', oiseau: 'rdel/mid trap', 'face-pull-poulie': 'rdel/trap mid', 'biceps-poulie': 'bic/fore', 'triceps-poulie': 'tri/', 'curl-halteres': 'bic/fore', 'barre-front': 'tri/', crunch: 'abs/obl', planche: 'abs/obl low glu', 'releve-jambes': 'abs/obl', 'crunch-sol': 'abs/obl', velo: 'qua/glu cal ham', tapis: 'qua cal/glu ham', elliptique: 'qua glu/ham cal', rameur: 'lat mid qua/glu ham bic low' };
     const NM={qua:'Quadriceps',glu:'Fessiers',ham:'Ischio-jambiers',add:'Adducteurs',gme:'Petits fessiers',cal:'Mollets',low:'Bas du dos',abs:'Abdos',obl:'Obliques',lat:'Grand dorsal',mid:'Milieu du dos',trap:'Trapèzes',rdel:'Arrière épaules',del:'Épaules',pec:'Pectoraux',bic:'Biceps',tri:'Triceps',fore:'Avant-bras'};
     const F=id=>{
       const [p1,p2]=W[id].split('/').map(x=>x.split(' ').filter(Boolean));
@@ -245,9 +247,9 @@ function route(){
   document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.go===(v==='favs'?'favoris':v==='contact'||v==='story'||v==='actus'?v:'machines');on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
   // après une fiche, on ne rallume pas seul : le même code serait relu aussitôt
   if(v==='scan'&&!m&&!was){if(!flux)allumer()}else eteindre();favUI();if(v==='actus'&&!m)actusLues();
-  if(m){clock=0;const film=m.video||m.yt;for(const x of['anim','barre','prov'])$(x).hidden=!!film;$('clip').hidden=!film;
-    $('clip').innerHTML=m.yt?`<iframe src="https://www.youtube-nocookie.com/embed/${m.yt}?rel=0&playsinline=1" title="Vidéo : ${m.n}" allow="fullscreen; encrypted-media" allowfullscreen></iframe>`:m.video?`<video src="${m.video}" controls playsinline preload="metadata"></video>`:'';
-    $('fn').textContent=m.n;$('fm').textContent=m.m;muscles(m.id);$('fr').innerHTML=li(m.r);$('fe').innerHTML=li(m.e);$('fx').innerHTML=li(m.x);$('fqr').innerHTML=qr(m.id);options(m);$('film').setAttribute('aria-label','Démonstration : '+m.n);icon();frame();if(playing&&!was)start();if(m!==was)passage(S)}
+  if(m){clock=0;const film=m.video||m.yt,vue_=film||m.photo;for(const x of['anim','barre'])$(x).hidden=!!vue_;$('prov').hidden=!!film;$('prov').textContent=m.photo?'La vidéo explicative de cette machine arrive bientôt.':'Animation provisoire : la vidéo tournée dans la salle prendra cette place.';$('clip').hidden=!vue_;$('clip').classList.toggle('ph',!film&&!!m.photo);
+    $('clip').innerHTML=m.yt?`<iframe src="https://www.youtube-nocookie.com/embed/${m.yt}?rel=0&playsinline=1" title="Vidéo : ${m.n}" allow="fullscreen; encrypted-media" allowfullscreen></iframe>`:m.video?`<video src="${m.video}" controls playsinline preload="metadata"></video>`:m.photo?`<img src="${photo(m,1)}" alt="${m.n}, la machine de la salle">`:'';
+    $('fn').textContent=m.n;$('fm').textContent=m.m;muscles(m.id);$('fr').innerHTML=li(m.r);$('fe').innerHTML=li(m.e);$('fx').innerHTML=li(m.x);$('fqr').innerHTML=qr(m.id);options(m);$('film').setAttribute('aria-label','Démonstration : '+m.n);icon();frame();if(playing&&!m.photo&&(!was||was.photo))start();if(m!==was)passage(S)}
   else if(!was)$('view').scrollTop=0;
 }
 const go=h=>{if(location.hash.slice(1)===h)route();else location.hash=h};
@@ -263,7 +265,6 @@ $('go').onclick=allumer;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&flux)eteindre()});
 $('play').onclick=()=>{playing=!playing;icon();if(playing)start()};
 // ---- actualités : écrites dans actus.js
-const suisse=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Zurich'}).format(new Date()); // AAAA-MM-JJ
 const enCours=()=>{const j=suisse();return ACTUS.filter(a=>a.date<=j&&(!a.fin||a.fin>=j)).sort((a,b)=>a.date<b.date?1:-1)},cleActu=a=>a.date+'|'+a.titre;
 const dateFr=d=>new Intl.DateTimeFormat('fr-CH',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(d+'T00:00:00Z')).replace(/^1 /,'1er ');
 let lues=[];try{lues=JSON.parse(localStorage.getItem('bdg-actus'))||[]}catch(e){}
@@ -271,7 +272,7 @@ const ech=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&qu
 const lienSur=u=>/^(https:\/\/|tel:|mailto:)/.test(u||'')?u:'';
 function actusUI(){
   const l=enCours(),neuves=l.filter(a=>!lues.includes(cleActu(a)));$('noactu').hidden=l.length>0;
-  $('actul').innerHTML=l.map(a=>`<article class="actu">${a.photo?`<img src="${ech(a.photo)}" alt="" loading="lazy">`:''}<div><small>${dateFr(a.date)}${neuves.includes(a)?'<em>Nouveau</em>':''}</small><h2>${ech(a.titre)}</h2><p>${ech(a.texte||'').replace(/\n/g,'<br>')}</p>${lienSur(a.lien)?`<a class="cta" href="${ech(a.lien)}" target="_blank" rel="noopener">${ech(a.bouton||'En savoir plus')}</a>`:''}</div></article>`).join('');
+  $('actul').innerHTML=l.map(a=>`<article class="actu">${a.photo?`<img src="${ech(a.photo)}" alt="" loading="lazy">`:''}<div><small>${dateFr(a.date)}${neuves.includes(a)?'<em>Nouveau</em>':''}</small><h2>${ech(a.titre)}</h2><p>${ech(a.texte||'').replace(/\n/g,'<br>')}</p>${a.machines?`<div class="machs">${a.machines.map(by).filter(m=>m&&m.photo).map((m,i)=>`<button data-go="${m.id}"><img src="${photo(m,!i)}" alt="" loading="lazy"><b>${m.n}</b></button>`).join('')}</div>`:''}${lienSur(a.lien)?`<a class="cta" href="${ech(a.lien)}" target="_blank" rel="noopener">${ech(a.bouton||'En savoir plus')}</a>`:''}</div></article>`).join('');
   $('point').hidden=$('annonce').hidden=!neuves.length;if(neuves.length)$('annt').textContent=neuves[0].titre;
   document.querySelector('nav [data-go=actus]').setAttribute('aria-label',neuves.length?`Actus, ${neuves.length} nouvelle${neuves.length>1?'s':''}`:'Actus')}
 // ouvrir la rubrique éteint le point rouge ; « Nouveau » reste visible jusqu'à la prochaine visite
@@ -282,7 +283,7 @@ let notes=relire('bdg-notes',{}),nt=0;try{localStorage.removeItem('bdg-seance')}
 // machine occupée : les exercices qui partagent le plus de muscles, de préférence sur un autre engin
 const autres=m=>{const f=id=>(MUS[id]||'/').split('/').map(x=>x.split(' ').filter(Boolean)),[a,b]=f(m.id);
   return M.filter(o=>o!==m).map(o=>{const[c,d]=f(o.id),k=c.filter(x=>a.includes(x)).length*4+c.filter(x=>b.includes(x)).length+d.filter(x=>a.includes(x)||b.includes(x)).length*.6-c.filter(x=>!a.includes(x)).length*1.2+(o.t!==m.t?.5:0)+(o.g===m.g?1:0);return{o,k,p:c.some(x=>a.includes(x))}}).filter(x=>x.p||m.g==='Cardio'&&x.o.g==='Cardio').sort((x,y)=>y.k-x.k).slice(0,3).map(x=>x.o)};
-const vign=(m,e=.35)=>`<svg viewBox="28 -12 264 212" aria-hidden="true">${draw(m,e)}</svg>`;
+const vign=(m,e=.35)=>m.photo?`<img src="${photo(m)}" alt="" loading="lazy">`:`<svg viewBox="28 -12 264 212" aria-hidden="true">${draw(m,e)}</svg>`;
 // les derniers exercices ouverts, le plus récent d'abord
 let vus=relire('bdg-vus',[]).filter(by);
 const vusUI=()=>{$('vus').hidden=!vus.length;$('vusl').innerHTML=vus.map(id=>{const m=by(id);return`<button data-go="${id}">${vign(m)}<b>${m.n}</b></button>`}).join('')};
