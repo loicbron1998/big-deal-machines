@@ -7,7 +7,7 @@ Aucun serveur, aucun compte. Les favoris restent sur le téléphone et les image
 ## Modifier le contenu
 
 - **Exercices, textes, vidéos** : `exercices.js`. Pour une vidéo, ajouter `video:'videos/dips.mp4'` ou `yt:'identifiant YouTube'` à l'exercice.
-- **Favoris, séance, notes, derniers vus** : gardés sur le téléphone du client (`localStorage`), jamais envoyés.
+- **Favoris, notes, derniers vus** : gardés sur le téléphone du client (`localStorage`), jamais envoyés.
 - **Horaires** : `OUVRE` et `FERME` à la fin de `app.js`, et le texte de l'onglet Contact dans `index.html`.
 - **Stickers de l'onglet Story** : `story.js`. Les images sont créées sur le téléphone, rien n'est envoyé.
 - **Coordonnées** : l'onglet Contact, dans `index.html`.

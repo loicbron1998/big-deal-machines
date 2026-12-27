@@ -264,33 +264,21 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&flux)etein
 $('play').onclick=()=>{playing=!playing;icon();if(playing)start()};
 // ---- gardé sur le natel du client, jamais envoyé
 const garde=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},relire=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
-let notes=relire('bdg-notes',{}),seance=relire('bdg-seance',[]).filter(o=>by(o.id)),volet='fav',nt=0;
+let notes=relire('bdg-notes',{}),nt=0;try{localStorage.removeItem('bdg-seance')}catch(e){}
 // machine occupée : les exercices qui partagent le plus de muscles, de préférence sur un autre engin
 const autres=m=>{const f=id=>(MUS[id]||'/').split('/').map(x=>x.split(' ').filter(Boolean)),[a,b]=f(m.id);
   return M.filter(o=>o!==m).map(o=>{const[c,d]=f(o.id),k=c.filter(x=>a.includes(x)).length*4+c.filter(x=>b.includes(x)).length+d.filter(x=>a.includes(x)||b.includes(x)).length*.6-c.filter(x=>!a.includes(x)).length*1.2+(o.t!==m.t?.5:0)+(o.g===m.g?1:0);return{o,k,p:c.some(x=>a.includes(x))}}).filter(x=>x.p||m.g==='Cardio'&&x.o.g==='Cardio').sort((x,y)=>y.k-x.k).slice(0,3).map(x=>x.o)};
 const vign=(m,e=.35)=>`<svg viewBox="28 -12 264 212" aria-hidden="true">${draw(m,e)}</svg>`;
 // les derniers exercices ouverts, le plus récent d'abord
 let vus=relire('bdg-vus',[]).filter(by);
-const vusUI=()=>{$('vus').hidden=vus.length<2;$('vusl').innerHTML=vus.map(id=>{const m=by(id);return`<button data-go="${id}">${vign(m)}<b>${m.n}</b></button>`}).join('')};
+const vusUI=()=>{$('vus').hidden=!vus.length;$('vusl').innerHTML=vus.map(id=>{const m=by(id);return`<button data-go="${id}">${vign(m)}<b>${m.n}</b></button>`}).join('')};
 // souci sur une machine : le message part de WhatsApp, écrit d'avance
 const souci=m=>'https://wa.me/41763962164?text='+encodeURIComponent(`Bonjour, il y a un souci avec « ${m.n} » à la salle : `);
 function options(m){
   vus=[m.id,...vus.filter(x=>x!==m.id)].slice(0,8);garde('bdg-vus',vus);vusUI();$('souci').href=souci(m);
   $('note').value=notes[m.id]||'';$('nmot').textContent='Gardée sur ton natel. Toi seul la vois.';
-  $('autres').innerHTML=autres(m).map(o=>`<button data-go="${o.id}">${vign(o)}<b>${o.n}</b></button>`).join('');seUI()}
+  $('autres').innerHTML=autres(m).map(o=>`<button data-go="${o.id}">${vign(o)}<b>${o.n}</b></button>`).join('')}
 $('note').oninput=()=>{if(!cur)return;const v=$('note').value;if(v.trim())notes[cur.id]=v;else delete notes[cur.id];const ok=garde('bdg-notes',notes);clearTimeout(nt);nt=setTimeout(()=>$('nmot').textContent=ok?'Enregistrée sur ton natel.':'Ton navigateur bloque l’enregistrement. La note sera perdue à la fermeture.',350)};
-function seUI(){
-  if(cur){const on=seance.some(o=>o.id===cur.id);$('aseance').setAttribute('aria-pressed',on);$('aseance').lastElementChild.textContent=on?'Dans ma séance':'Ajouter à ma séance'}
-  const n=seance.filter(o=>o.ok).length;$('sevide').hidden=seance.length>0;$('setete').hidden=!seance.length;$('secompte').textContent=n===seance.length?'Tout est coché. Bien joué !':n?`${n} sur ${seance.length}`:'À cocher au fur et à mesure';$('sereset').hidden=!n;
-  $('selist').innerHTML=seance.map(({id,ok})=>{const m=by(id);return`<li class="${ok?'ok':''}"><button class="coche" data-coche="${id}" aria-pressed="${!!ok}" aria-label="${m.n} : fait"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l5 5L19.500 7"/></svg></button><button class="ligne" data-go="${id}">${vign(m)}<span><b>${m.n}</b><small>${notes[id]?ech(notes[id]):m.m}</small></span></button><button class="oter" data-oter="${id}" aria-label="Retirer ${m.n} de ma séance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>`}).join('');
-}
-const ech=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const sauve=()=>{garde('bdg-seance',seance);seUI()};
-$('aseance').onclick=()=>{if(!cur)return;const id=cur.id;seance=seance.some(o=>o.id===id)?seance.filter(o=>o.id!==id):[...seance,{id,ok:0}];sauve()};
-$('sereset').onclick=()=>{seance.forEach(o=>o.ok=0);sauve()};
-$('selist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const{coche,oter}=b.dataset;if(coche){const o=seance.find(o=>o.id===coche);o.ok=o.ok?0:1;sauve();$('selist').querySelector(`[data-coche="${coche}"]`).focus()}else if(oter){seance=seance.filter(o=>o.id!==oter);sauve()}});
-const voletUI=()=>{document.querySelectorAll('#volets button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===volet));$('vfav').hidden=volet!=='fav';$('vse').hidden=volet!=='se'};
-$('volets').onclick=e=>{const b=e.target.closest('button');if(b){volet=b.dataset.v;voletUI()}};
 const flip=id=>{favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];try{localStorage.setItem('bdg-favs',JSON.stringify(favs))}catch(e){}favUI()};
 $('fav').onclick=()=>flip(cur.id);
 const shut=()=>location.replace('#'+(under||'machines'));
@@ -310,5 +298,5 @@ const OUVRE=5,FERME=23;
 function horaire(){const h=+new Intl.DateTimeFormat('fr-CH',{hour:'2-digit',hourCycle:'h23',timeZone:'Europe/Zurich'}).formatToParts(new Date()).find(p=>p.type==='hour').value,on=h>=OUVRE&&h<FERME;
   document.querySelectorAll('.etat').forEach(e=>{e.classList.toggle('on',on);e.textContent=on?`Ouvert jusqu’à ${FERME} h`:`Fermé, ouvre à ${OUVRE} h`})}
 horaire();setInterval(horaire,6e4);document.addEventListener('visibilitychange',horaire);
-list();voletUI();seUI();vusUI();route();
+list();vusUI();route();
 }
