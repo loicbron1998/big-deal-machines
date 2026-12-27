@@ -67,7 +67,7 @@ def coureur():
     return os_,parts,tot,couleur,((-.62,-.01,-.24),(.62,1.82,.2)),.0135,.035
 
 def gorille():
-    os_={'bassin':(None,(0,.72,.42)),'dos':('bassin',(0,.90,.15)),'torse':('dos',(0,1.05,-.12)),'cou':('torse',(0,1.22,-.36)),'tete':('cou',(0,1.30,-.50))}
+    os_={'bassin':(None,(0,.72,.42)),'dos':('bassin',(0,.90,.15)),'torse':('dos',(0,1.05,-.12)),'cou':('torse',(0,1.22,-.36)),'tete':('cou',(0,1.30,-.50)),'machoire':('tete',(0,1.225,-.53))}
     for s,n in((-1,'G'),(1,'D')):
         os_.update({'bras'+n:('torse',(s*.31,1.12,-.25)),'avant'+n:('bras'+n,(s*.44,.63,-.20)),'main'+n:('avant'+n,(s*.40,.15,-.32)),
         'cuisse'+n:('bassin',(s*.17,.66,.42)),'tibia'+n:('cuisse'+n,(s*.27,.37,.22)),'pied'+n:('tibia'+n,(s*.25,.09,.46))})
@@ -77,7 +77,19 @@ def gorille():
         P['dos']=ell(q,(0,.84,.12),(.29,.28,.34))
         P['torse']=union([ell(q,(0,1.0,-.17),(.33,.29,.29)),ell(q,(.15,1.18,-.13),(.20,.12,.22)),ell(q,(.24,.98,-.02),(.14,.20,.24))],.08)
         P['cou']=cone(q,(0,1.18,-.25),(0,1.30,-.48),.20,.15)
-        P['tete']=union([ell(q,(0,1.33,-.52),(.13,.14,.15)),ell(q,(0,1.46,-.44),(.06,.10,.13)),ell(q,(.05,1.36,-.645),(.075,.028,.035)),ell(q,(0,1.24,-.65),(.095,.08,.095)),ell(q,(.135,1.35,-.50),(.02,.04,.03))],.035)
+        # tête : crête, arcade froncée, orbites creusées, nez large, babines
+        H=union([ell(q,(0,1.345,-.51),(.128,.135,.145)),ell(q,(0,1.47,-.43),(.055,.10,.13)),ell(q,(.10,1.27,-.52),(.06,.09,.09))],.04)
+        H=su(H,cone(q,(.012,1.372,-.672),(.088,1.398,-.618),.027,.024),.022)
+        H=su(H,cone(q,(0,1.36,-.655),(0,1.285,-.725),.026,.030),.02)
+        H=su(H,ell(q,(.066,1.298,-.645),(.036,.026,.032)),.025)
+        H=su(H,ell(q,(0,1.243,-.672),(.086,.042,.088)),.025)
+        H=su(H,ell(q,(.030,1.280,-.735),(.031,.022,.026)),.012)
+        H=-su(-H,ell(q,(.046,1.345,-.682),(.026,.017,.026)),.010)
+        H=-su(-H,ell(q,(.027,1.274,-.763),(.0125,.0095,.022)),.007)
+        H=H+.0022*np.sin(q[...,1]*330+q[...,0]*90)*np.clip(1-np.abs(q[...,1]-1.31)*22,0,1)*(q[...,2]<-.66)
+        J=union([ell(q,(0,1.168,-.645),(.074,.034,.082)),cone(q,(.075,1.19,-.56),(.05,1.165,-.66),.035,.028)],.03)
+        P['tete']=H;P['machoire']=J;P['bouche']=ell(q,(0,1.203,-.672),(.071,.019,.092))
+        P['tete']=np.minimum(P['tete'],ell(q,(.135,1.35,-.50),(.02,.04,.03)))
         B=union([ell(q,(.345,1.08,-.25),(.16,.19,.17)),cone(q,(.35,1.05,-.25),(.44,.63,-.20),.135,.10),cone(q,(.40,.92,-.17),(.44,.74,-.15),.09,.08)],.06)
         C=union([cone(q,(.44,.63,-.20),(.40,.15,-.32),.105,.07),cone(q,(.455,.55,-.21),(.44,.36,-.25),.115,.095)],.05)
         D=np.maximum(union([ell(q,(.40,.09,-.34),(.085,.075,.085))]+[cone(q,(.345+.037*i,.07,-.38),(.345+.037*i,.03,-.42),.030,.024) for i in range(4)],.015),.004-q[...,1])
@@ -90,29 +102,41 @@ def gorille():
             for k,v in(('bras',B),('avant',C),('main',D),('cuisse',T),('tibia',S),('pied',F)):P[k+n]=v+far
         return P
     def tot(p):
-        P=parts(p);t=union([P['bassin'],P['dos'],P['torse']],.12);t=su(su(t,P['cou'],.10),P['tete'],.05)
+        P=parts(p);t=union([P['bassin'],P['dos'],P['torse']],.12);t=su(su(t,P['cou'],.10),su(P['tete'],P['machoire'],.018),.05)
         for n in'GD':t=su(t,union([P['bras'+n],P['avant'+n],P['main'+n]],.035),.08);t=su(t,union([P['cuisse'+n],P['tibia'+n],P['pied'+n]],.035),.08)
         t=t+.012*np.exp(-(p[...,0]/.05)**2)*(p[...,2]>-.3)*np.clip((p[...,1]-.8)*4,0,1)
-        return t-.004*bruit(p,38)-.003*bruit(p,90,2)
+        vis=np.clip(1-ell(p,(0,1.27,-.68),(.13,.17,.13))*18,0,1)
+        t=t-(.004*bruit(p,38)+.003*bruit(p,90,2))*(1-vis)-.0012*bruit(p,210)*vis
+        return -su(-t,P['bouche'],.006)
     def couleur(p,n):
         P=parts(p);x,y,z=np.abs(p[...,0]),p[...,1],p[...,2];c=np.tile(V(26,25,27),(len(p),1))
         sel=np.clip((n[...,1]*.9+n[...,2]*.35-.05+.16*bruit(p,22)-x*.9)*2.4,0,1)*np.clip((z+.12+.05*bruit(p,30))*7,0,1)*np.clip((y-.62)*6,0,1)
         c+=(V(150,150,152)-c)*sel[:,None]*.92
         nu=np.minimum(np.minimum(P['mainG'],P['mainD']),np.minimum(P['piedG'],P['piedD']))<.012
-        face=(z<-.60)&(y>1.14)&(y<1.40)&(x<.11);poil=np.ones(len(p))
-        c[nu|face]=(48,44,45);poil[nu|face]=0
+        vf=ell(p,(0,1.265,-.685),(.112,.142,.115));face=vf<0;poil=np.clip(vf*28,0,1)
+        c[nu]=(48,44,45);poil[nu]=0;k=np.clip(1-vf*40,0,1)[:,None];c=c*(1-k)+V(43,38,39)*k*(1+.22*bruit(p,160))[:,None]
+        orb=np.exp(-(np.maximum(ell(np.stack([x,y,z],-1),(.046,1.345,-.67),(.034,.022,.03)),0)/.008))[:,None];c=c*(1-.6*orb)
+        bo=(P['bouche']<.004);c[bo]=(96,20,22);poil[bo]=0
         poil*=1-.6*np.clip((.3-y)*5,0,1);return c,poil
     return os_,parts,tot,couleur,((-.66,-.01,-.82),(.66,1.66,.72)),.026,.075
 
+# grille plus serrée autour de la tête : le visage du gorille est vu de près
+FIN={'gorille':[(-.15,.15,.0095),(1.10,1.44,.0085),(-.80,-.52,.0095)]}
+def axe(a,b,pas,f):
+    l=[a]
+    while l[-1]<b:l.append(l[-1]+(f[2] if f and f[0]<=l[-1]<f[1] else pas))
+    return np.array(l)
 def ecrire(nom,f):
-    os_,parts,tot,couleur,(a,b),pas,h=f();a,b=V(*a),V(*b);n=np.ceil((b-a)/pas).astype(int)
-    G=np.stack(np.meshgrid(*[a[i]+np.arange(n[i])*pas for i in range(3)],indexing='ij'),-1)
-    v,t,_,_=marching_cubes(tot(G),0,spacing=(pas,)*3);v=v+a
-    e=pas*.35;N=np.stack([tot(v+np.eye(3)[i]*e)-tot(v-np.eye(3)[i]*e) for i in range(3)],-1);N/=np.linalg.norm(N,axis=1,keepdims=True)+1e-9
+    os_,parts,tot,couleur,(a,b),pas,h=f();a,b=V(*a),V(*b);A=[axe(a[i],b[i],pas,FIN.get(nom,[None]*3)[i]) for i in range(3)]
+    G=np.stack(np.meshgrid(*A,indexing='ij'),-1)
+    v,t,_,_=marching_cubes(tot(G),0);v=np.stack([np.interp(v[:,i],np.arange(len(A[i])),A[i]) for i in range(3)],-1)
+    e=pas*(.35 if nom!='gorille' else .14);N=np.stack([tot(v+np.eye(3)[i]*e)-tot(v-np.eye(3)[i]*e) for i in range(3)],-1);N/=np.linalg.norm(N,axis=1,keepdims=True)+1e-9
     fn=np.cross(v[t[:,1]]-v[t[:,0]],v[t[:,2]]-v[t[:,0]]);
     if (fn*N[t[:,0]]).sum()<0:t=t[:,::-1]
     c,extra=couleur(v,N);P=parts(v);noms=list(os_);D=np.stack([P[k] for k in noms],-1);D=D-D.min(1,keepdims=True)
-    W=np.exp(-D/h*2.2);I=np.argsort(-W,1)[:,:4];w=np.take_along_axis(W,I,1);w[w<.03]=0;w/=w.sum(1,keepdims=True)
+    hh=np.full((len(v),1),h)
+    if nom=='gorille':hh=np.where((v[:,2]<-.55)&(v[:,1]<1.36),.018,h)[:,None]
+    W=np.exp(-D/hh*2.2);I=np.argsort(-W,1)[:,:4];w=np.take_along_axis(W,I,1);w[w<.03]=0;w/=w.sum(1,keepdims=True)
     H=json.dumps({'v':len(v),'i':len(t)*3,'os':[[k,noms.index(os_[k][0]) if os_[k][0] else -1,os_[k][1]] for k in noms]}).encode();H+=b' '*(-len(H)%4)
     out=struct.pack('<I',len(H))+H+np.round(v*10000).astype('<i2').tobytes()
     out+=b'\0'*(-len(out)%4)+t.astype('<u2').tobytes();out+=b'\0'*(-len(out)%4)
