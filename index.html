@@ -57,6 +57,21 @@ else{
 </section>
 
 <section id="favs" hidden><div class="pad"><h1>Favoris</h1><p id="nofav" style="margin:14px 0 20px;color:var(--soft)">Rien ici pour l'instant. Touche le cœur en haut à droite d'un exercice pour l'ajouter.</p><div class="grid" id="favlist" style="margin-top:18px"></div></div></section>
+<section id="story" hidden><div class="pad">
+  <h1>Ta story</h1><p class="note" style="font-size:15px;margin-top:4px">Choisis un sticker, personnalise-le et partage-le.</p>
+  <div class="apercu" id="apercu"><canvas id="rendu" role="img" aria-label="Aperçu du sticker"></canvas></div>
+  <div class="choixs" id="modeles" role="group" aria-label="Modèle de sticker"></div>
+  <label class="sel" id="ltexte">Ton texte<input id="stexte" maxlength="22" value="Séance faite" autocomplete="off"></label>
+  <label class="sel" id="lcorps">Partie du corps<select id="scorps"></select></label>
+  <label class="sel" id="lexo">Exercice<select id="sexo"></select></label>
+  <div class="fonds" id="fonds" role="group" aria-label="Fond"><button data-f="rien">Sticker seul</button><button data-f="mur">Mur Big Deal</button><button data-f="photo">Ma photo</button></div>
+  <input type="file" id="sphoto" accept="image/*" hidden>
+  <button class="cta" id="spartager">Partager</button>
+  <div class="duo2" style="margin-top:0"><button class="inst" id="scopier">Copier</button><button class="inst" id="senreg">Enregistrer</button></div>
+  <p class="note" id="smot" role="status" style="font-size:15px;margin-top:14px;min-height:46px"></p>
+  <p class="note">Ta photo et ton texte restent sur ton téléphone.</p>
+</div></section>
+
 <section id="contact" hidden><div class="pad">
   <img src="images/logo.webp" alt="Big Deal Gym" style="display:block;width:150px;margin:4px auto 16px">
   <h1>Contact</h1>
@@ -74,6 +89,7 @@ else{
 <button data-go="machines"><svg viewBox="0 0 24 24"><path d="M2 12h20M6 6v12M18 6v12M3 9v6M21 9v6"/></svg>Exercices</button>
 <button data-go="scanner"><svg viewBox="0 0 24 24"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5M7 12h10"/></svg>Scanner</button>
 <button data-go="favoris"><svg viewBox="0 0 24 24"><path d="M12 20S3 14.5 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.500C21 14.500 12 20 12 20z"/></svg>Favoris</button>
+<button data-go="story"><svg viewBox="0 0 24 24"><path d="M20 12.500V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h5.500z"/><path d="M20 12.500h-4.500a3 3 0 0 0-3 3V20"/></svg>Story</button>
 <button data-go="contact"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>Contact</button>
 </nav>
 </div>
@@ -103,5 +119,6 @@ else{
 <script src="lib/qrcode.js"></script>
 <script src="exercices.js"></script>
 <script src="app.js"></script>
+<script src="story.js"></script>
 </body>
 </html>

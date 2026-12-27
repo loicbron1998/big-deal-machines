@@ -168,12 +168,15 @@ const anat=(()=>{
     const pick = (M, keys) => Object.keys(M).filter(keys).map((c) => M[c].map(two).join('')).join('');
     const W = { 'presse-cuisses': 'qua glu/ham add', 'leg-extension': 'qua/', 'leg-curl': 'ham/cal', 'squat-guide': 'qua glu/ham low abs', 'hip-thrust': 'glu/ham qua', 'souleve-roumain': 'ham glu/low fore', 'goblet-squat': 'qua glu/ham abs', fentes: 'qua glu/ham gme', mollets: 'cal/', abducteurs: 'gme/glu', adducteurs: 'add/', 'kickback-poulie': 'glu/ham', 'tirage-vertical': 'lat/bic mid rdel', 'rowing-assis': 'mid lat/bic rdel trap', lombaires: 'low/glu ham', 'souleve-de-terre': 'low glu ham/qua lat trap fore', 'rowing-barre': 'mid lat/bic rdel low', tractions: 'lat/bic mid fore', 'tirage-serre': 'lat/bic mid', 'presse-pectoraux': 'pec/tri del', 'developpe-couche': 'pec/tri del', 'developpe-incline': 'pec/del tri', butterfly: 'pec/del', 'croise-poulies': 'pec/del', dips: 'pec tri/del', pompes: 'pec/tri del abs', 'presse-epaules': 'del/tri trap', 'developpe-epaules-halteres': 'del/tri trap', 'elevations-laterales': 'del/rdel trap', oiseau: 'rdel/mid trap', 'face-pull-poulie': 'rdel/trap mid', 'biceps-poulie': 'bic/fore', 'triceps-poulie': 'tri/', 'curl-halteres': 'bic/fore', 'barre-front': 'tri/', crunch: 'abs/obl', planche: 'abs/obl low glu', 'releve-jambes': 'abs/obl', 'crunch-sol': 'abs/obl', velo: 'qua/glu cal ham', tapis: 'qua cal/glu ham', elliptique: 'qua glu/ham cal', rameur: 'lat mid qua/glu ham bic low' };
     const NM={qua:'Quadriceps',glu:'Fessiers',ham:'Ischio-jambiers',add:'Adducteurs',gme:'Petits fessiers',cal:'Mollets',low:'Bas du dos',abs:'Abdos',obl:'Obliques',lat:'Grand dorsal',mid:'Milieu du dos',trap:'Trapèzes',rdel:'Arrière épaules',del:'Épaules',pec:'Pectoraux',bic:'Biceps',tri:'Triceps',fore:'Avant-bras'};
-    return id=>{
+    const F=id=>{
       const [p1,p2]=W[id].split('/').map(x=>x.split(' ').filter(Boolean));
       const fig=(M,l)=>`<svg viewBox="18 0 164 416" role="img" aria-label="Muscles travaillés, vue de ${l}"><path d="${base}" fill="#2b2e32"/><path d="${pick(M,c=>!p1.includes(c)&&!p2.includes(c))}" fill="#7a7f86"/><path d="${pick(M,c=>p2.includes(c))}" fill="#c4685f"/><path d="${pick(M,c=>p1.includes(c))}" fill="#ff2a1f"/></svg>`;
       const row=(c,k)=>`<div><div>${NM[c]}<span>${k?'Principal':'Secondaire'}</span></div><div class="t"><i${k?'':' class="z"'} style="width:${k?100:50}%"></i></div></div>`;
       return {duo:fig(FM,'face')+fig(BM,'dos'),bars:p1.map(c=>row(c,1)).join('')+p2.map(c=>row(c,0)).join('')};
     };
+    // tracés bruts, pour les stickers
+    F.traces=codes=>[FM,BM].map(V=>({base,repos:pick(V,c=>!codes.includes(c)),actif:pick(V,c=>codes.includes(c))}));
+    return F;
 })();
 const muscles=id=>{const a=anat(id);$('duo').innerHTML=a.duo;$('mb').innerHTML=a.bars};
 // transition : des bandes « Big Deal » traversent l'écran en diagonale, puis la fiche apparaît
@@ -192,10 +195,10 @@ let under='';
 function route(){
   const h=location.hash.slice(1),m=by(h),was=cur;cur=m||null;
   if(!m)under=h;
-  const v=under==='scanner'?'scan':under==='favoris'?'favs':under==='contact'?under:'home',S=$('fiche');
-  for(const s of['home','scan','favs','contact'])$(s).hidden=s!==v;
+  const v=under==='scanner'?'scan':under==='favoris'?'favs':under==='contact'||under==='story'?under:'home',S=$('fiche');
+  for(const s of['home','scan','favs','story','contact'])$(s).hidden=s!==v;
   if(!m){$('clip').innerHTML='';if(S.open)S.close()}
-  document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.go===(v==='scan'?'scanner':v==='favs'?'favoris':v==='contact'?v:'machines');on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
+  document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.go===(v==='scan'?'scanner':v==='favs'?'favoris':v==='contact'||v==='story'?v:'machines');on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
   // après une fiche, on ne rallume pas seul : le même code serait relu aussitôt
   if(v==='scan'&&!m&&!was){if(!flux)allumer()}else eteindre();favUI();
   if(m){clock=0;const film=m.video||m.yt;for(const x of['anim','barre','prov'])$(x).hidden=!!film;$('clip').hidden=!film;
@@ -229,5 +232,6 @@ if(!installee&&(ios||/Android/.test(navigator.userAgent)))$('inst').hidden=false
 $('inst').onclick=async()=>{if(invite){invite.prompt();const c=await invite.userChoice;invite=null;if(c.outcome==='accepted')$('inst').hidden=true}else{$('pios').hidden=!ios;$('pand').hidden=ios;$('aide').showModal()}};
 $('afermer').onclick=()=>$('aide').close();$('aide').onclick=e=>{if(e.target===$('aide'))$('aide').close()};
 if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.BigDeal={M,ORD,by,draw,anat};
 list();route();
 }
