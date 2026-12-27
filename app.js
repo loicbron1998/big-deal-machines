@@ -193,16 +193,16 @@ let under='',vue='';
 function route(){
   const h=location.hash.slice(1),m=by(h),was=cur;cur=m||null;
   if(!m)under=h;
-  const v=under==='scanner'?'scan':under==='favoris'?'favs':under==='contact'||under==='story'||under==='jeu'?under:'home',S=$('fiche');
-  for(const s of['home','scan','jeu','favs','story','contact'])$(s).hidden=s!==v;
+  const v=under==='scanner'?'scan':under==='favoris'?'favs':under==='contact'||under==='story'?under:'home',S=$('fiche');
+  for(const s of['home','scan','favs','story','contact'])$(s).hidden=s!==v;
   // changement d'onglet : le contenu arrive du côté où l'on va
-  const T=['home','jeu','favs','story','contact'],nav=document.querySelector('nav');nav.classList.toggle('fixe',!vue);nav.style.setProperty('--i',Math.max(0,T.indexOf(v)));
+  const T=['home','favs','story','contact'],nav=document.querySelector('nav');nav.classList.toggle('fixe',!vue);nav.style.setProperty('--i',Math.max(0,T.indexOf(v)));
   if(vue&&v!==vue&&!calm.matches){const d=T.indexOf(v)>T.indexOf(vue)?1:-1;$(v).animate([{opacity:0,transform:`translateX(${d*36}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.3,1)'})}
   vue=v;
   if(!m){$('clip').innerHTML='';if(S.open)S.close()}
-  document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.go===(v==='favs'?'favoris':v==='contact'||v==='story'||v==='jeu'?v:'machines');on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
+  document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.go===(v==='favs'?'favoris':v==='contact'||v==='story'?v:'machines');on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
   // après une fiche, on ne rallume pas seul : le même code serait relu aussitôt
-  if(v==='scan'&&!m&&!was){if(!flux)allumer()}else eteindre();favUI();if(window.Jeu)Jeu.voir(v==='jeu'&&!m);
+  if(v==='scan'&&!m&&!was){if(!flux)allumer()}else eteindre();favUI();
   if(m){clock=0;const film=m.video||m.yt;for(const x of['anim','barre','prov'])$(x).hidden=!!film;$('clip').hidden=!film;
     $('clip').innerHTML=m.yt?`<iframe src="https://www.youtube-nocookie.com/embed/${m.yt}?rel=0&playsinline=1" title="Vidéo : ${m.n}" allow="fullscreen; encrypted-media" allowfullscreen></iframe>`:m.video?`<video src="${m.video}" controls playsinline preload="metadata"></video>`:'';
     $('fn').textContent=m.n;$('fm').textContent=m.m;muscles(m.id);$('fr').innerHTML=li(m.r);$('fe').innerHTML=li(m.e);$('fx').innerHTML=li(m.x);$('fqr').innerHTML=qr(m.id);$('film').setAttribute('aria-label','Démonstration : '+m.n);icon();frame();if(playing&&!was)start();if(m!==was)passage(S)}
