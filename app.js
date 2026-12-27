@@ -189,12 +189,16 @@ function passage(dlg){
   G.querySelectorAll('span').forEach((e,i)=>ga.push(e.animate([{transform:`translateX(${i%2?-14:14}%)`},{transform:`translateX(${i%2?6:-6}%)`}],{duration:D,fill:'both',easing:'ease-out'})));
   gt=setTimeout(()=>{dlg.classList.remove('wait');gt=setTimeout(()=>{G.hidePopover();ga.forEach(a=>a.cancel());ga=[]},D*.55)},D*.45);
 }
-let under='';
+let under='',vue='';
 function route(){
   const h=location.hash.slice(1),m=by(h),was=cur;cur=m||null;
   if(!m)under=h;
   const v=under==='scanner'?'scan':under==='favoris'?'favs':under==='contact'||under==='story'?under:'home',S=$('fiche');
   for(const s of['home','scan','favs','story','contact'])$(s).hidden=s!==v;
+  // changement d'onglet : le contenu arrive du côté où l'on va
+  const T=['home','scan','favs','story','contact'],nav=document.querySelector('nav');nav.classList.toggle('fixe',!vue);nav.style.setProperty('--i',T.indexOf(v));
+  if(vue&&v!==vue&&!calm.matches){const d=T.indexOf(v)>T.indexOf(vue)?1:-1;$(v).animate([{opacity:0,transform:`translateX(${d*36}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.3,1)'})}
+  vue=v;
   if(!m){$('clip').innerHTML='';if(S.open)S.close()}
   document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.go===(v==='scan'?'scanner':v==='favs'?'favoris':v==='contact'||v==='story'?v:'machines');on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
   // après une fiche, on ne rallume pas seul : le même code serait relu aussitôt
