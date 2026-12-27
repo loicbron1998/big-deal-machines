@@ -101,7 +101,7 @@ nav::before{background:linear-gradient(#ff3226,#c70f08);box-shadow:0 4px 16px #e
 .cta,.flot,.back{background:linear-gradient(#ff3226,#d1110a)}.cta{box-shadow:0 8px 22px #e3120b40}
 .cta:active,.inst:active,.flot:active,.m:active{transform:scale(.98)}.cta,.inst,.flot,.m{transition:transform .12s}
 .inst{background:#232226;box-shadow:inset 0 0 0 1px #ffffff14;color:var(--ink);text-decoration:none}
-.flot{bottom:calc(90px + env(safe-area-inset-bottom,0px));box-shadow:0 10px 26px #000c,0 4px 18px #e3120b66}
+.flot{bottom:-4px;margin:0 12px 0 auto;box-shadow:0 10px 26px #000c,0 4px 18px #e3120b66}
 h3{display:flex;align-items:center;gap:11px}h3::before{content:"";width:7px;height:20px;border-radius:3px;background:var(--red);transform:skewX(-14deg);flex:none}.err h3::before{background:#ff8d80}
 .pad>h3:first-child,#vus h3{margin-top:4px}#home .pad{padding-top:0}#home .tous{margin-top:22px}#home .lead p{margin-bottom:0}#home .inst{margin-top:14px}#vus{margin-top:30px}
 /* accueil */
