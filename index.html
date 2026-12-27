@@ -41,25 +41,28 @@
 </section>
 
 <section id="jeu" hidden><div class="pad">
-  <h1>Big Deal Run</h1><p class="note" style="font-size:15px;margin-top:4px">Le jeu qui fait passer ton cardio. Ramasse les disques, évite le matériel.</p>
+  <h1>Big Deal Run</h1><p class="note" style="font-size:15px;margin-top:4px">Le gorille est à tes trousses. Cours, saute, baisse-toi, et fais passer ton cardio.</p>
   <div class="piste" id="piste">
-    <canvas id="jc" tabindex="0" role="application" aria-label="Jeu : flèches gauche et droite pour changer de couloir, flèche haut pour sauter"></canvas>
+    <canvas id="jc" tabindex="0" role="application" aria-label="Jeu : flèches gauche et droite pour changer de couloir, haut pour sauter, bas pour se baisser"></canvas>
+    <p id="jcharge">Chargement…</p>
     <div id="jhud" hidden>
-      <div class="jh"><div><b id="jkg">0 kg</b><i id="jmult" hidden></i></div><button id="jstop" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button></div>
-      <div class="jl"><span class="jp"><span id="jphase"></span><u><i id="jptemps"></i></u></span><span id="jvies" hidden></span></div>
-      <div class="jg" id="jauge"><small>Big Deal</small><u><i id="jforce"></i></u></div>
-      <div id="jcompte"></div>
+      <div class="jh"><div><b id="jm">0 m</b><span id="jkg">0 kg</span></div><button id="jstop" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button></div>
+      <div class="jl"><span id="jvies" role="img" data-n="3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S3 14.500 3 8.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500C21 14.500 12 20 12 20z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S3 14.500 3 8.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500C21 14.500 12 20 12 20z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S3 14.500 3 8.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500C21 14.500 12 20 12 20z"/></svg></span><span class="jp"><span id="jphase"></span><u><i id="jptemps"></i></u></span><span class="jp" id="jbonus" hidden><span id="jbn"></span><u><i id="jbt"></i></u></span></div>
+      <div id="jcompte"></div><div id="jplus"></div>
+      <div id="jfl" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V4M5 11l7-7 7 7"/></svg><b id="jflt"></b></div>
     </div>
     <div id="jannonce" role="status"><b id="jgros"></b><span id="jpetit"></span></div>
     <div class="jpan" id="jpause" hidden><h2>Pause</h2><button class="cta" id="jreprendre">Reprendre</button><button class="inst" id="jterminer">Terminer</button></div>
-    <div class="jpan" id="jfin" hidden><p id="jfrec">Ton meilleur score</p><h2 id="jfkg"></h2><p id="jfeq"></p>
-      <div class="duo2"><div><b id="jfm"></b><small>parcourus</small></div><div><b id="jfs"></b><small>disques d’affilée</small></div></div>
+    <div class="jpan" id="jfin" hidden><img src="images/gorille-sticker.webp" alt=""><p id="jft"></p><h2 id="jfm"></h2><p id="jfrec">Ton meilleur score</p>
+      <div class="duo2"><div><b id="jfkg"></b><small>ramassés</small></div><div><b id="jfs"></b><small>disques d’affilée</small></div></div><p id="jfeq"></p>
       <button class="cta" id="jrejouer">Rejouer</button><button class="inst" id="jquitter">Retour</button></div>
   </div>
-  <button class="cta jm" id="jcardio"><span>Mode cardio<small id="jrcardio" data-t="Sans fin. Suis les phases avec tes jambes."></small></span></button>
-  <button class="inst jm" id="jdefi"><span>Mode défi<small id="jrdefi" data-t="Trois vies, de plus en plus vite."></small></span></button>
-  <h3>Comment jouer</h3>
-  <ul class="jcom"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg><span><b>Touche à gauche ou à droite</b>pour changer de couloir</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7"/></svg><span><b>Touche au milieu</b>pour sauter la barre</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L5 13h6l-1 9 8-12h-6z"/></svg><span><b>Remplis la jauge Big Deal</b>pour foncer dans tout</span></li></ul>
+  <button class="cta" id="jgo" disabled>Jouer</button><p class="note" id="jrec" style="text-align:center;margin-top:8px;min-height:20px"></p>
+  <h3>Les gestes</h3>
+  <ul class="jcom"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6M2 12h20"/></svg><span><b>Glisse à gauche ou à droite</b>pour changer de couloir</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V4M5 11l7-7 7 7"/></svg><span><b>Glisse vers le haut</b>pour sauter les barres, les bancs et les box</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17M5 13l7 7 7-7"/></svg><span><b>Glisse vers le bas</b>pour passer sous les portiques et les sacs</span></li></ul>
+  <p class="note" style="margin-top:10px">Un simple toucher marche aussi : sur les côtés, au milieu en haut, au milieu en bas.</p>
+  <h3>Les bonus</h3>
+  <ul class="jbo"><li><b>Shaker</b>une vie en plus</li><li><b>Turbo</b>tu fonces dans tout</li><li><b>Aimant</b>il attire les disques</li><li><b>Ceinture</b>elle encaisse un choc</li></ul>
   <p class="note" style="margin-top:18px">Pensé pour le vélo et l’elliptique, téléphone posé sur l’appareil. Sur le tapis, joue seulement en marchant. Arrête si tu te sens mal.</p>
 </div></section>
 
