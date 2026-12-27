@@ -233,24 +233,27 @@ function passage(dlg){
   G.querySelectorAll('span').forEach((e,i)=>ga.push(e.animate([{transform:`translateX(${i%2?-14:14}%)`},{transform:`translateX(${i%2?6:-6}%)`}],{duration:D,fill:'both',easing:'ease-out'})));
   gt=setTimeout(()=>{dlg.classList.remove('wait');gt=setTimeout(()=>{G.hidePopover();ga.forEach(a=>a.cancel());ga=[]},D*.55)},D*.45);
 }
-let under='',vue='';
+let under='',vue='',retour=false;
 function route(){
   const h=location.hash.slice(1),m=by(h),was=cur;cur=m||null;
-  if(!m)under=h;
-  const v=under==='scanner'?'scan':under==='favoris'?'favs':under==='contact'||under==='story'||under==='actus'?under:'home',S=$('fiche');
-  for(const s of['home','scan','actus','favs','story','contact'])$(s).hidden=s!==v;
+  // Contact est une fenêtre : l'onglet ouvert derrière ne change pas
+  const ct=h==='contact',K=$('contact');if(!m&&!ct)under=h;
+  if(ct){if(!K.open)K.showModal();K.scrollTop=0}else if(K.open)K.close();
+  const v=under==='scanner'?'scan':under==='favoris'?'favs':under==='galerie'||under==='story'||under==='actus'?under:'home',S=$('fiche');
+  for(const s of['home','scan','actus','favs','story','galerie'])$(s).hidden=s!==v;
   // changement d'onglet : le contenu arrive du côté où l'on va
-  const T=['home','actus','favs','story','contact'],nav=document.querySelector('nav');nav.classList.toggle('fixe',!vue);nav.style.setProperty('--i',Math.max(0,T.indexOf(v)));
+  const T=['home','actus','favs','story','galerie'],nav=document.querySelector('nav');nav.classList.toggle('fixe',!vue);nav.style.setProperty('--i',Math.max(0,T.indexOf(v)));
   if(vue&&v!==vue&&!calm.matches){const d=T.indexOf(v)>T.indexOf(vue)?1:-1;$(v).animate([{opacity:0,transform:`translateX(${d*36}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.3,1)'})}
   vue=v;
   if(!m){$('clip').innerHTML='';if(S.open)S.close()}
-  document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.go===(v==='favs'?'favoris':v==='contact'||v==='story'||v==='actus'?v:'machines');on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
+  document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.go===(v==='favs'?'favoris':v==='galerie'||v==='story'||v==='actus'?v:'machines');on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
   // après une fiche, on ne rallume pas seul : le même code serait relu aussitôt
-  if(v==='scan'&&!m&&!was){if(!flux)allumer()}else eteindre();favUI();if(v==='actus'&&!m)actusLues();
+  if(v==='scan'&&!m&&!was&&!ct){if(!flux)allumer()}else eteindre();favUI();if(v==='actus'&&!m)actusLues();
   if(m){clock=0;const film=m.video||m.yt,vue_=film||m.photo;for(const x of['anim','barre'])$(x).hidden=!!vue_;$('prov').hidden=!!film;$('prov').textContent=m.photo?'La vidéo explicative de cette machine arrive bientôt.':'Animation provisoire : la vidéo tournée dans la salle prendra cette place.';$('clip').hidden=!vue_;$('clip').classList.toggle('ph',!film&&!!m.photo);
     $('clip').innerHTML=m.yt?`<iframe src="https://www.youtube-nocookie.com/embed/${m.yt}?rel=0&playsinline=1" title="Vidéo : ${m.n}" allow="fullscreen; encrypted-media" allowfullscreen></iframe>`:m.video?`<video src="${m.video}" controls playsinline preload="metadata"></video>`:m.photo?`<img src="${photo(m,1)}" alt="${m.n}, la machine de la salle">`:'';
     $('fn').textContent=m.n;$('fm').textContent=m.m;muscles(m.id);$('fr').innerHTML=li(m.r);$('fe').innerHTML=li(m.e);$('fx').innerHTML=li(m.x);$('fqr').innerHTML=qr(m.id);options(m);$('film').setAttribute('aria-label','Démonstration : '+m.n);icon();frame();if(playing&&!m.photo&&(!was||was.photo))start();if(m!==was)passage(S)}
-  else if(!was)$('view').scrollTop=0;
+  else if(!was&&!ct&&!retour)$('view').scrollTop=0;
+  retour=ct;
 }
 const go=h=>{if(location.hash.slice(1)===h)route();else location.hash=h};
 document.addEventListener('click',e=>{
@@ -277,6 +280,25 @@ function actusUI(){
   document.querySelector('nav [data-go=actus]').setAttribute('aria-label',neuves.length?`Actus, ${neuves.length} nouvelle${neuves.length>1?'s':''}`:'Actus')}
 // ouvrir la rubrique éteint le point rouge ; « Nouveau » reste visible jusqu'à la prochaine visite
 function actusLues(){actusUI();lues=enCours().map(cleActu);garde('bdg-actus',lues);$('point').hidden=$('annonce').hidden=true}
+// ---- galerie : photos écrites dans galerie.js, choix créés d'après leurs dates et leurs albums
+let galb='',gmoi='',grec=true,gvue=[],gn=0;
+const moisFr=k=>{const t=new Intl.DateTimeFormat('fr-CH',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(k+'-01T00:00:00Z'));return t[0].toUpperCase()+t.slice(1)};
+function galerie(){
+  const mois=p=>p.date.slice(0,7),uniq=f=>[...new Set(GALERIE.map(f))],choix=(id,tous,l,cur,nom,ok)=>{const e=$(id);e.innerHTML=`<option value="">${tous}</option>`+l.map(v=>`<option value="${ech(v)}"${v===cur?' selected':''}${v===cur||ok(v)?'':' disabled'}>${ech(nom(v))}</option>`).join('');e.className=cur?'act':''};
+  choix('galbum','Tous',uniq(p=>p.album).sort((a,b)=>a.localeCompare(b,'fr')),galb,v=>v,v=>GALERIE.some(p=>p.album===v&&(!gmoi||mois(p)===gmoi)));
+  choix('gmois','Toutes',uniq(mois).sort().reverse(),gmoi,moisFr,v=>GALERIE.some(p=>mois(p)===v&&(!galb||p.album===galb)));
+  gvue=GALERIE.map((p,i)=>({p,i})).filter(({p})=>(!galb||p.album===galb)&&(!gmoi||mois(p)===gmoi)).sort((a,b)=>(a.p.date===b.p.date?0:a.p.date<b.p.date===grec?1:-1)||a.i-b.i).map(x=>x.p);
+  $('gcount').textContent=gvue.length?gvue.length+(gvue.length>1?' photos':' photo'):'Aucune photo pour l’instant';$('gfiltres').hidden=!GALERIE.length;$('gordre').hidden=gvue.length<2;$('gordre').textContent=grec?'Plus récentes d’abord':'Plus anciennes d’abord';
+  // un titre par événement et par mois
+  const gr=[];gvue.forEach((p,i)=>{const k=mois(p)+'|'+p.album;let g=gr.find(x=>x.k===k);if(!g)gr.push(g={k,p,l:[]});g.l.push([p,i])});
+  $('gliste').innerHTML=gr.map(({p,l})=>`<h3>${ech(p.album)}</h3><p class="note gm">${moisFr(mois(p))}</p><div class="gal">${l.map(([p,i])=>`<button data-photo="${i}" aria-label="${ech(p.titre||p.album)}, ouvrir en grand"><img src="${ech(p.mini||p.src)}" alt="" loading="lazy"></button>`).join('')}</div>`).join('')}
+$('galbum').onchange=e=>{galb=e.target.value;galerie()};$('gmois').onchange=e=>{gmoi=e.target.value;galerie()};$('gordre').onclick=()=>{grec=!grec;galerie()};
+function grand(n){gn=(n+gvue.length)%gvue.length;const p=gvue[gn];$('vimg').src=p.src;$('vimg').alt=p.titre||p.album;$('vt').textContent=p.titre||p.album;$('vd').textContent=[p.titre?p.album:'',dateFr(p.date),`${gn+1} sur ${gvue.length}`].filter(Boolean).join(' · ');$('vav').hidden=$('vap').hidden=gvue.length<2}
+$('gliste').onclick=e=>{const b=e.target.closest('[data-photo]');if(b){grand(+b.dataset.photo);$('visio').showModal();history.pushState({photo:1},'')}};
+$('vav').onclick=()=>grand(gn-1);$('vap').onclick=()=>grand(gn+1);
+// le bouton « retour » du téléphone ferme la photo sans quitter la galerie
+const vfermer=()=>history.back();$('vferme').onclick=vfermer;$('visio').addEventListener('cancel',e=>{e.preventDefault();vfermer()});addEventListener('popstate',()=>{if($('visio').open)$('visio').close()});
+{let x0=null;const V=$('visio');V.addEventListener('pointerdown',e=>{x0=[e.clientX,e.clientY]});V.addEventListener('pointerup',e=>{if(!x0)return;const a=e.clientX-x0[0],b=e.clientY-x0[1];x0=null;if(Math.abs(a)>45&&Math.abs(a)>Math.abs(b)*1.4&&gvue.length>1)grand(gn+(a<0?1:-1));else if(b>90&&b>Math.abs(a)*1.4||e.target===V&&Math.abs(a)+Math.abs(b)<8)vfermer()});V.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')grand(gn-1);if(e.key==='ArrowRight')grand(gn+1)})}
 // ---- gardé sur le natel du client, jamais envoyé
 const garde=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},relire=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 let notes=relire('bdg-notes',{}),nt=0;try{localStorage.removeItem('bdg-seance')}catch(e){}
@@ -299,6 +321,7 @@ $('fav').onclick=()=>flip(cur.id);
 const shut=()=>location.replace('#'+(under||'machines'));
 document.querySelectorAll('.back').forEach(b=>b.onclick=shut);$('fiche').addEventListener('cancel',e=>{if(e.target===$('fiche')){e.preventDefault();shut()}});
 $('fiche').addEventListener('click',e=>{if(e.target===$('fiche'))shut()});
+$('cferme').onclick=shut;$('contact').addEventListener('cancel',e=>{e.preventDefault();shut()});$('contact').addEventListener('click',e=>{if(e.target===$('contact'))shut()});
 addEventListener('hashchange',route);
 // installation : bouton natif sur Android, marche à suivre sur iPhone
 const installee=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);let invite=null;
@@ -313,5 +336,5 @@ const OUVRE=5,FERME=23;
 function horaire(){const h=+new Intl.DateTimeFormat('fr-CH',{hour:'2-digit',hourCycle:'h23',timeZone:'Europe/Zurich'}).formatToParts(new Date()).find(p=>p.type==='hour').value,clos=FERMETURES.includes(suisse()),on=!clos&&h>=OUVRE&&h<FERME;
   document.querySelectorAll('.etat').forEach(e=>{e.classList.toggle('on',on);e.textContent=on?`Ouvert jusqu’à ${FERME} h`:clos?'Fermé aujourd’hui':`Fermé, ouvre à ${OUVRE} h`})}
 horaire();setInterval(horaire,6e4);document.addEventListener('visibilitychange',horaire);
-list();vusUI();actusUI();route();
+list();vusUI();actusUI();galerie();route();
 }
