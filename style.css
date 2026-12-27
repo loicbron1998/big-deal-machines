@@ -85,3 +85,10 @@ ol,ul{margin:0;padding-left:22px}li{padding:4px 0}ol li::marker{color:var(--redt
 .choixs button{padding:0;display:grid;gap:5px;justify-items:center;align-content:start;font-size:13px;color:var(--soft)}.choixs canvas{width:100%;height:auto;aspect-ratio:16/10;object-fit:contain;padding:8px;border-radius:18px;background:#77797d}.choixs [aria-pressed=true]{color:#fff}.choixs [aria-pressed=true] canvas{box-shadow:0 0 0 2px #070707,0 0 0 5px var(--red)}
 /* pastille Scanner, toujours sous le pouce dans Exercices */
 .flot{position:sticky;z-index:3;bottom:14px;margin:0 16px 14px auto;display:flex;align-items:center;gap:10px;min-height:58px;padding:0 24px 0 20px;border-radius:29px;background:var(--red);color:#fff;font:700 20px var(--cond);text-transform:uppercase;letter-spacing:.5px;box-shadow:0 6px 22px #000c,0 0 0 3px #070707}.flot svg{width:25px;flex:none}
+/* décor de saison et mot du gorille */
+#decor{position:absolute;left:0;top:0;width:100%;height:auto;display:block}
+.mot{display:flex;align-items:flex-end;gap:14px;margin:22px 16px 0;padding:0 20px 0 10px;min-height:112px;border-radius:26px;background:linear-gradient(100deg,#5c0f0a,#1d1213 70%);overflow:hidden}
+.mot img{width:112px;flex:none;align-self:flex-end;display:block;margin-bottom:-6px}.mot figcaption{align-self:center;padding:14px 0}.mot small{font:700 15px var(--cond);text-transform:uppercase;letter-spacing:.5px;color:#ffb3ac}.mot p{font:400 21px/1.25 Anton,Impact,sans-serif;margin-top:3px;text-wrap:balance}
+.fonds.trois{grid-template-columns:repeat(3,minmax(0,1fr))}.trois button{font-size:16px}
+.saison .apercu{aspect-ratio:1/.92}
+#ltexte[hidden]+.cta{margin-top:20px}

@@ -19,9 +19,10 @@
 <div id="app">
 <main id="view" tabindex="-1">
 <section id="home">
-  <div class="hero" role="img" aria-label="Le gorille Big Deal Gym peint sur le mur de la salle"><span>Version d’essai</span></div>
+  <div class="hero" role="img" aria-label="Le gorille Big Deal Gym peint sur le mur de la salle"><canvas id="decor" hidden></canvas><span>Version d’essai</span></div>
   <div class="lead"><h1>Scanne ta machine</h1><p>Touche Scanner en bas à droite : la démonstration s'ouvre tout de suite. Ou choisis un exercice dans la liste.</p>
   <button class="inst" id="inst" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Installer l’app sur mon téléphone</button></div>
+  <figure class="mot"><img src="images/gorille-sticker.webp" alt=""><figcaption><small>Le mot du gorille</small><p id="mot"></p></figcaption></figure>
   <div class="pad">
     <input id="q" type="search" placeholder="Chercher un exercice ou un muscle" aria-label="Chercher un exercice ou un muscle">
     <div class="filters"><label class="sel">Partie du corps<select id="fcorps"></select></label><label class="sel">Engin<select id="fengin"></select></label></div>
@@ -43,7 +44,7 @@
 <section id="favs" hidden><div class="pad"><h1>Favoris</h1><p id="nofav" style="margin:14px 0 20px;color:var(--soft)">Rien ici pour l'instant. Touche le cœur en haut à droite d'un exercice pour l'ajouter.</p><div class="grid" id="favlist" style="margin-top:18px"></div></div></section>
 <section id="story" hidden><div class="pad">
   <h1>Ta story</h1><p class="note" style="font-size:15px;margin-top:4px">Choisis un visuel, télécharge-le et pose-le sur ta photo.</p>
-  <div class="fonds" id="familles" role="group" aria-label="Type de visuel"><button data-g="patch">Patchs</button><button data-g="large">Visuels larges</button></div>
+  <div class="fonds" id="familles" role="group" aria-label="Type de visuel"><button data-g="patch">Patchs</button><button data-g="large">Visuels larges</button><button data-g="saison" hidden></button></div>
   <div class="apercu" id="apercu"><canvas id="rendu" role="img" aria-label="Aperçu du sticker"></canvas></div>
   <div class="choixs" id="modeles" role="group" aria-label="Modèle de sticker"></div>
   <label class="sel" id="ltexte">Ton texte, si tu veux<input id="stexte" maxlength="22" placeholder="Aucun texte" autocomplete="off"></label>
@@ -97,6 +98,8 @@
 <script src="lib/qrcode.js"></script>
 <script src="exercices.js"></script>
 <script src="app.js"></script>
+<script src="mots.js"></script>
+<script src="saisons.js"></script>
 <script src="story.js"></script>
 </body>
 </html>
