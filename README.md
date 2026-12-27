@@ -31,6 +31,4 @@ Tout changement sur `main` est mis en ligne automatiquement, une fois GitHub Pag
 - Remplacer les animations par les vidéos.
 - Enlever « Version d'essai » et la ligne `noindex` dans `index.html`.
 
-Contours des cantons : Natural Earth, domaine public.
-
 Bibliothèques incluses : jsQR (Apache 2.0), qrcode-generator (MIT). Polices : Anton, Barlow Condensed, Inter (SIL OFL).
