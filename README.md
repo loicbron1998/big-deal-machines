@@ -8,6 +8,7 @@ Aucun serveur, aucun compte. Les favoris restent sur le téléphone et les image
 
 - **Exercices, textes, vidéos** : `exercices.js`. Pour une vidéo, ajouter `video:'videos/dips.mp4'` ou `yt:'identifiant YouTube'` à l'exercice.
 - **Stickers de l'onglet Story** : `story.js`. Les images sont créées sur le téléphone, rien n'est envoyé.
+- **Jeu Big Deal Run** : `jeu.js`. Les phases du mode cardio (vitesse, durée, textes) se règlent dans `PHASES`, en haut du fichier. Aucun score n'est enregistré.
 - **Coordonnées** : l'onglet Contact, dans `index.html`.
 - **Ne jamais changer l'`id`** d'un exercice dont le QR code est déjà collé.
 

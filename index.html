@@ -20,8 +20,7 @@
 <main id="view" tabindex="-1">
 <section id="home">
   <div class="hero" role="img" aria-label="Le gorille Big Deal Gym peint sur le mur de la salle"><span>Version d’essai</span></div>
-  <div class="lead"><h1>Scanne ta machine</h1><p>La démonstration s'ouvre tout de suite. Ou choisis un exercice dans la liste.</p>
-  <button class="cta" data-go="scanner"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" aria-hidden="true"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5M7 12h10"/></svg>Scanner</button>
+  <div class="lead"><h1>Scanne ta machine</h1><p>Touche Scanner en bas à droite : la démonstration s'ouvre tout de suite. Ou choisis un exercice dans la liste.</p>
   <button class="inst" id="inst" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Installer l’app sur mon téléphone</button></div>
   <div class="pad">
     <input id="q" type="search" placeholder="Chercher un exercice ou un muscle" aria-label="Chercher un exercice ou un muscle">
@@ -30,6 +29,7 @@
     <div class="grid" id="list"></div>
     <p id="none" hidden>Aucun exercice trouvé. Essaie un autre mot ou touche « Tout afficher ».</p>
   </div>
+  <button class="flot" data-go="scanner"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" aria-hidden="true"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5M7 12h10"/></svg>Scanner</button>
 </section>
 <section id="scan" hidden>
   <div class="pad"><h1>Scanner</h1><p class="note">Vise le QR code collé sur la machine.</p></div>
@@ -39,6 +39,29 @@
   </div>
   <div class="pad"><button class="cta" id="go">Allumer la caméra</button><p class="note" id="smsg" role="status" style="font-size:15px;margin:14px 0 8px;min-height:24px"></p><button class="inst" data-go="machines">Choisir dans la liste</button></div>
 </section>
+
+<section id="jeu" hidden><div class="pad">
+  <h1>Big Deal Run</h1><p class="note" style="font-size:15px;margin-top:4px">Le jeu qui fait passer ton cardio. Ramasse les disques, évite le matériel.</p>
+  <div class="piste" id="piste">
+    <canvas id="jc" tabindex="0" role="application" aria-label="Jeu : flèches gauche et droite pour changer de couloir, flèche haut pour sauter"></canvas>
+    <div id="jhud" hidden>
+      <div class="jh"><div><b id="jkg">0 kg</b><i id="jmult" hidden></i></div><button id="jstop" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button></div>
+      <div class="jl"><span class="jp"><span id="jphase"></span><u><i id="jptemps"></i></u></span><span id="jvies" hidden></span></div>
+      <div class="jg" id="jauge"><small>Big Deal</small><u><i id="jforce"></i></u></div>
+      <div id="jcompte"></div>
+    </div>
+    <div id="jannonce" role="status"><b id="jgros"></b><span id="jpetit"></span></div>
+    <div class="jpan" id="jpause" hidden><h2>Pause</h2><button class="cta" id="jreprendre">Reprendre</button><button class="inst" id="jterminer">Terminer</button></div>
+    <div class="jpan" id="jfin" hidden><p id="jfrec">Ton meilleur score</p><h2 id="jfkg"></h2><p id="jfeq"></p>
+      <div class="duo2"><div><b id="jfm"></b><small>parcourus</small></div><div><b id="jfs"></b><small>disques d’affilée</small></div></div>
+      <button class="cta" id="jrejouer">Rejouer</button><button class="inst" id="jquitter">Retour</button></div>
+  </div>
+  <button class="cta jm" id="jcardio"><span>Mode cardio<small id="jrcardio" data-t="Sans fin. Suis les phases avec tes jambes."></small></span></button>
+  <button class="inst jm" id="jdefi"><span>Mode défi<small id="jrdefi" data-t="Trois vies, de plus en plus vite."></small></span></button>
+  <h3>Comment jouer</h3>
+  <ul class="jcom"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg><span><b>Touche à gauche ou à droite</b>pour changer de couloir</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7"/></svg><span><b>Touche au milieu</b>pour sauter la barre</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L5 13h6l-1 9 8-12h-6z"/></svg><span><b>Remplis la jauge Big Deal</b>pour foncer dans tout</span></li></ul>
+  <p class="note" style="margin-top:18px">Pensé pour le vélo et l’elliptique, téléphone posé sur l’appareil. Sur le tapis, joue seulement en marchant. Arrête si tu te sens mal.</p>
+</div></section>
 
 <section id="favs" hidden><div class="pad"><h1>Favoris</h1><p id="nofav" style="margin:14px 0 20px;color:var(--soft)">Rien ici pour l'instant. Touche le cœur en haut à droite d'un exercice pour l'ajouter.</p><div class="grid" id="favlist" style="margin-top:18px"></div></div></section>
 <section id="story" hidden><div class="pad">
@@ -66,7 +89,7 @@
 </main>
 <nav aria-label="Navigation">
 <button data-go="machines"><svg viewBox="0 0 24 24"><path d="M2 12h20M6 6v12M18 6v12M3 9v6M21 9v6"/></svg>Exercices</button>
-<button data-go="scanner"><svg viewBox="0 0 24 24"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5M7 12h10"/></svg>Scanner</button>
+<button data-go="jeu"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="6"/><path d="M8 10v5M5.500 12.500h5M15.500 14h.01M18 11h.01"/></svg>Jeu</button>
 <button data-go="favoris"><svg viewBox="0 0 24 24"><path d="M12 20S3 14.5 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.500C21 14.500 12 20 12 20z"/></svg>Favoris</button>
 <button data-go="story"><svg viewBox="0 0 24 24"><path d="M20 12.500V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h5.500z"/><path d="M20 12.500h-4.500a3 3 0 0 0-3 3V20"/></svg>Story</button>
 <button data-go="contact"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>Contact</button>
@@ -99,5 +122,6 @@
 <script src="exercices.js"></script>
 <script src="app.js"></script>
 <script src="story.js"></script>
+<script src="jeu.js"></script>
 </body>
 </html>
