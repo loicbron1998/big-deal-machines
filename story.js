@@ -3,7 +3,7 @@
 {
 const $=i=>document.getElementById(i);
 const ROUGE='#e3120b',NOIR='#0b0b0c',BLANC='#f4f4f4',GRIS='#c9ccd0';
-const etat={modele:'decoupe',fond:'rien',photo:null};
+const etat={modele:'decoupe'};
 const images={};let pret=null,blob=null,tour=0;
 const image=src=>new Promise((ok,non)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=non;i.src=src});
 const toile=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
@@ -73,10 +73,6 @@ const MODELES={
     const g=x.createLinearGradient(0,560,0,670);g.addColorStop(0,'#0b0b0c00');g.addColorStop(1,'#0b0b0c');x.fillStyle=g;x.fillRect(60,560,880,102);
     x.save();x.translate(500,745);x.scale(k,.86);police(x,250);x.fillStyle=T.c;x.fillText('BIG DEAL',0,8);x.restore();
     ecrire(x,texte()?texte()+'  /  DELÉMONT':'GYM  /  DELÉMONT',500,1105,860,58,'#fff')}},
-  tampon:{nom:'Tampon',champ:'texte',w:960,h:960,f(x){
-    x.beginPath();x.arc(480,480,470,0,7);x.fillStyle=T.c;x.fill();x.beginPath();x.arc(480,480,345,0,7);x.fillStyle=NOIR;x.fill();logo(x,480,255,500);
-    const arc=(t,haut)=>{police(x,84);x.fillStyle=T.s;x.textAlign='center';x.textBaseline='middle';const R=408,e=8;let tot=[...t].reduce((s,c)=>s+x.measureText(c).width+e,0);const k=Math.min(1,2.5*R/tot);police(x,84*k);const L=[...t].map(c=>x.measureText(c).width+e*k);tot=L.reduce((a,b)=>a+b,0);let a=-tot/2;[...t].forEach((c,i)=>{const an=(a+L[i]/2)/R*(haut?1:-1);x.save();x.translate(480,480);x.rotate(an);x.translate(0,haut?-R:R);x.fillText(c,0,4);x.restore();a+=L[i]})};
-    arc(texte()||'BIG DEAL GYM',true);arc('DELÉMONT',false)}},
 };
 // ---- carte : vrai contour des cantons (Natural Earth, domaine public)
 const SALLE=[7.345,47.354],LARG=.6775; // position de la salle ; cos(47°)
@@ -101,15 +97,7 @@ function disque(x,cx,cy,R){
 const jour=()=>new Date().toLocaleDateString('fr-CH',{day:'2-digit',month:'2-digit',year:'numeric'});
 const code=(x,X,Y,w,h,c)=>{const r=hasard(2800);x.fillStyle=c;let a=X;while(a<X+w-14){const e=3+(r()*4|0)*3;x.fillRect(a,Y,e,h);a+=e+4+(r()*3|0)*3}};
 Object.assign(MODELES,{
-  jura:{nom:'Jura',champ:'',w:1080,h:1000,f(x){const p=jura(x,2110,25,235,44);point(x,p([7.0752,47.4156]),10,T.s);point(x,p([6.9967,47.2556]),10,T.s);gauche(x,'Porrentruy',...p([7.09,47.4156]),40,T.s,COND);gauche(x,'Saignelégier',...p([7.011,47.2556]),36,T.s,COND);epingle(x,...p(SALLE),150,'#fff',0)}},
   disque:{nom:'Disque',champ:'',w:1000,h:1000,f(x){disque(x,500,500,496)}},
-  ticket:{nom:'Ticket',champ:'',w:1180,h:560,f(x){
-    x.beginPath();x.roundRect(0,0,1180,560,36);for(const Y of[0,560]){x.moveTo(870,Y);x.arc(836,Y,34,0,7)}x.fillStyle=T.c;x.fill('evenodd');
-    x.save();x.globalCompositeOperation='destination-out';for(const Y of[0,560]){x.beginPath();x.arc(836,Y,34,0,7);x.fill()}x.restore();
-    x.setLineDash([14,14]);x.lineWidth=5;x.strokeStyle=T.s;x.beginPath();x.moveTo(836,50);x.lineTo(836,510);x.stroke();x.setLineDash([]);
-    bloc(x,34,34,330,492,22,NOIR);x.save();x.beginPath();x.roundRect(34,34,330,492,22);x.clip();pose(x,teint('gorille'),199,190,520);x.restore();
-    gauche(x,'BIG DEAL GYM',400,120,78,T.s);gauche(x,'Entrée du jour',402,226,46,T.s,COND);gauche(x,jour(),400,315,92,T.s);gauche(x,'Rue Saint-Georges 6, Delémont',402,440,33,T.s,COND);
-    x.save();x.translate(1010,280);x.rotate(Math.PI/2);code(x,-210,-95,420,130,T.s);police(x,46);x.textAlign='center';x.textBaseline='middle';x.fillText('DELÉMONT',0,80);x.restore()}}
 });
 // ---- grands visuels, format story
 const GRANDS={
@@ -134,13 +122,13 @@ const GRANDS={
     ['TON OBJECTIF.','NOTRE MISSION.'].forEach((t,i)=>{police(x,100);const s=970/x.measureText(t).width*100;ecrire(x,t,540,190+i*235,1000,s,i?NOIR:T.s)});
     contourer(x,c=>pose(c,teint('gorille'),540,640,1560),1080,1920,8,'#fff');x.fillStyle=NOIR;x.fillRect(0,1560,1080,360);police(x,100);const s=960/x.measureText('BIG DEAL GYM').width*100;ecrire(x,'BIG DEAL GYM',540,1690,1000,s,'#fff');ecrire(x,'RUE SAINT-GEORGES 6, DELÉMONT',540,1846,960,50,T.v)}},
   gdisque:{nom:'Fonte',f(x){nuit(x,960);x.save();x.shadowColor='#000';x.shadowBlur=90;x.shadowOffsetY=40;x.beginPath();x.arc(540,900,500,0,7);x.fillStyle='#000';x.fill();x.restore();disque(x,540,900,505);police(x,100);const s=940/x.measureText('SOULÈVE LOURD').width*100;ecrire(x,'SOULÈVE LOURD',540,215,1000,s,'#fff');ecrire(x,'DELÉMONT, JURA',540,1640,900,130,T.v)}},
-  gmagazine:{nom:'Magazine',photo:true,champ:'texte',f(x){couvrir(x,etat.photo||images.mur,1080,1920);const g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#000000b0');g.addColorStop(.26,'#00000010');g.addColorStop(.58,'#00000010');g.addColorStop(1,'#000000e6');x.fillStyle=g;x.fillRect(0,0,1080,1920);
+  gmagazine:{nom:'Magazine',champ:'texte',f(x){couvrir(x,images.mur,1080,1920);const g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#000000b0');g.addColorStop(.26,'#00000010');g.addColorStop(.58,'#00000010');g.addColorStop(1,'#000000e6');x.fillStyle=g;x.fillRect(0,0,1080,1920);
     police(x,100);const s=1000/x.measureText('BIG DEAL').width*100;ecrire(x,'BIG DEAL',540,275,1040,s,T.v);gauche(x,'Delémont, '+jour(),44,60,44,'#fff',COND);
     gauche(x,'L’ÉDITION',44,1400,70,T.v);const t=texte()||'MUSCLE';let z=230;police(x,z);while(x.measureText(t).width>980)police(x,z-=6);gauche(x,t,44,1440+z*.62,z,'#fff');gauche(x,'Force, sueur et fonte à Delémont',44,1745,56,'#fff',COND);
     bloc(x,800,1780,236,96,8,'#fff');code(x,818,1792,205,72,'#000');logo(x,130,1775,130)}}
 };
 for(const i in GRANDS)MODELES[i]=Object.assign({grand:true,w:1080,h:1920,champ:''},GRANDS[i]);
-const ORDRE=['decoupe','jura','disque','ticket','neon','mur','street','peinture','retro','glitch','tampon'];
+const ORDRE=['decoupe','disque','neon','mur','street','peinture','retro','glitch'];
 // dessine un élément avec un liseré autour
 function contourer(x,f,w,h,e,couleur){const a=toile(w,h);f(a.getContext('2d'));const b=toile(w,h),y=b.getContext('2d');y.drawImage(a,0,0);y.globalCompositeOperation='source-in';y.fillStyle=couleur;y.fillRect(0,0,w,h);for(let i=0;i<24;i++)x.drawImage(b,Math.cos(i*Math.PI/12)*e,Math.sin(i*Math.PI/12)*e);x.drawImage(a,0,0)}
 // contour blanc, comme un autocollant découpé
@@ -155,13 +143,7 @@ function couvrir(x,im,w,h,py=.5){const iw=im.naturalWidth||im.width,ih=im.natura
 async function rendre(){
   const moi=++tour;blob=null;await preparer();const s=await sticker(etat.modele);if(moi!==tour)return;
   const r=$('rendu'),x=r.getContext('2d');
-  const seul=etat.fond==='rien'||MODELES[etat.modele].grand;
-  if(seul){r.width=s.width;r.height=s.height;x.drawImage(s,0,0)}
-  else{r.width=1080;r.height=1920;const mur=etat.fond==='mur';
-    couvrir(x,mur?images.mur:etat.photo,1080,1920);
-    if(mur){const g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#070707cc');g.addColorStop(.5,'#07070766');g.addColorStop(1,'#070707ee');x.fillStyle=g;x.fillRect(0,0,1080,1920)}
-    const k=Math.min(mur?860/s.width:680/s.width,mur?1000/s.height:640/s.height),w=s.width*k,h=s.height*k;
-    x.drawImage(s,(1080-w)/2,mur?(1920-h)/2:1600-h,w,h)}
+  r.width=s.width;r.height=s.height;x.drawImage(s,0,0);
   $('apercu').classList.toggle('plein',r.height===1920);
   const b=await new Promise(ok=>r.toBlob(ok,'image/png'));if(moi===tour)blob=b;
 }
@@ -169,30 +151,25 @@ function preparer(){return pret||(pret=Promise.all([image('images/logo-sticker.w
 let serie=0;
 async function vignettes(){const moi=++serie;await preparer();for(const id of liste()){await new Promise(o=>setTimeout(o,20));if(moi!==serie)return;const s=await sticker(id),c=$('modeles').querySelector(`[data-s=${id}] canvas`),k=136/Math.max(s.width,s.height);c.width=s.width*k;c.height=s.height*k;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(s,0,0,c.width,c.height)}}
 function ui(){
-  const m=MODELES[etat.modele];$('ltexte').hidden=!m.champ;$('fonds').hidden=!!m.grand;$('sphotob').hidden=!m.photo;
+  const m=MODELES[etat.modele];$('ltexte').hidden=!m.champ;
   document.querySelectorAll('#familles button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.g==='1')===!!m.grand));
   document.querySelectorAll('#modeles button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===etat.modele));
-  document.querySelectorAll('#fonds button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===etat.fond));
-  $('smot').textContent=!m.grand&&etat.fond==='rien'?'Touche « Copier », puis colle le sticker dans ta story.':'Image au format story, prête à publier.';
+  $('smot').textContent='';
 }
 const dire=t=>$('smot').textContent=t;
 const maj=()=>{ui();rendre().catch(()=>dire('Le sticker n’a pas pu se charger. Vérifie ta connexion et réessaie.'))};
 const liste=()=>MODELES[etat.modele].grand?Object.keys(GRANDS):ORDRE;
 const menu=()=>{$('modeles').innerHTML=liste().map(i=>`<button data-s="${i}"><canvas></canvas><span>${MODELES[i].nom}</span></button>`).join('');$('modeles').scrollLeft=0};menu();
 $('familles').onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset.g==='1';if(g===!!MODELES[etat.modele].grand)return;etat.modele=g?'gcarte':'decoupe';menu();maj();vignettes().catch(()=>{})};
-$('sphotob').onclick=()=>{$('sphoto').value='';$('sphoto').click()};
 $('modeles').onclick=e=>{const b=e.target.closest('button');if(b){etat.modele=b.dataset.s;maj()}};
 let att=0;$('stexte').oninput=()=>{blob=null;clearTimeout(att);att=setTimeout(maj,200)};
-$('fonds').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f==='photo'){$('sphoto').value='';$('sphoto').click();return}etat.fond=b.dataset.f;maj()};
-$('sphoto').onchange=async e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);try{etat.photo=await image(u);if(!MODELES[etat.modele].photo)etat.fond='photo';maj()}catch(x){dire('Cette photo ne s’ouvre pas. Essaie avec une autre.')}};
 const fichier=()=>new File([blob],'big-deal-gym.png',{type:'image/png'}),attendre=async()=>{for(let i=0;i<50&&!blob;i++)await new Promise(o=>setTimeout(o,60));return blob};
-const enregistrer=async()=>{if(!await attendre())return;const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='big-deal-gym.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);dire('Image enregistrée sur ton téléphone.')};
-$('spartager').onclick=async()=>{
-  if(!blob)await attendre();if(!blob)return;const d={files:[fichier()]};
-  if(!navigator.canShare||!navigator.canShare(d))return enregistrer();
-  try{await navigator.share(d)}catch(e){if(e.name!=='AbortError')dire('Le partage n’a pas marché. Essaie « Copier » ou « Enregistrer ».')}};
-$('senreg').onclick=enregistrer;
-$('scopier').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':attendre()})]);dire(etat.fond==='rien'&&!MODELES[etat.modele].grand?'Sticker copié. Ouvre ta story et colle-le dessus.':'Image copiée.')}catch(e){dire('Ton téléphone ne permet pas de copier. Utilise « Partager » ou « Enregistrer ».')}};
+// sur iPhone, le téléchargement passe par le menu de partage, où se trouve « Enregistrer l’image »
+const iphone=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+$('senreg').onclick=async()=>{
+  if(!blob)await attendre();if(!blob)return dire('Le visuel n’est pas prêt. Réessaie dans un instant.');
+  if(iphone&&navigator.canShare&&navigator.canShare({files:[fichier()]})){try{await navigator.share({files:[fichier()]});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`big-deal-${MODELES[etat.modele].nom.toLowerCase().normalize('NFD').replace(/[^a-z]+/g,'-')}.png`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);dire('Visuel téléchargé.')};
 let vu=false;const ouvrir=()=>{if(location.hash==='#story'&&!vu){vu=true;maj();vignettes().catch(()=>{vu=false})}};
 addEventListener('hashchange',ouvrir);ouvrir();
 }
