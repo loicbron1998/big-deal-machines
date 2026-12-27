@@ -1,0 +1,33 @@
+# Big Deal Gym, les machines
+
+App web installable : on scanne le QR code d'une machine et la fiche de l'exercice s'ouvre (démonstration, muscles travaillés, consignes).
+
+Aucun serveur, aucun compte. Les favoris restent sur le téléphone et les images de la caméra ne sont jamais envoyées.
+
+## Modifier le contenu
+
+- **Exercices, textes, vidéos** : `exercices.js`. Pour une vidéo, ajouter `video:'videos/dips.mp4'` ou `yt:'identifiant YouTube'` à l'exercice.
+- **Coordonnées** : l'onglet Contact, dans `index.html`.
+- **Ne jamais changer l'`id`** d'un exercice dont le QR code est déjà collé.
+
+Tout changement sur `main` est mis en ligne automatiquement, une fois GitHub Pages activé.
+
+## Mise en ligne
+
+1. Settings > General > Danger Zone : rendre le dépôt public (GitHub Pages gratuit l'exige).
+2. Settings > Pages : Source « Deploy from a branch », branche `main`, dossier `/ (root)`.
+3. L'app est sur https://loicbron1998.github.io/big-deal-machines/
+
+## Adresse machines.bigdealgym.ch
+
+1. Chez Infomaniak, ajouter un enregistrement `CNAME` : `machines` vers `loicbron1998.github.io`.
+2. Dans Settings > Pages > Custom domain, saisir `machines.bigdealgym.ch`, puis cocher « Enforce HTTPS ».
+3. Vérifier l'adresse avec un vrai QR code, et seulement ensuite imprimer les autocollants (`https://machines.bigdealgym.ch/#dips`).
+
+## Avant l'ouverture aux clients
+
+- Faire valider les textes et les muscles par un coach de la salle.
+- Remplacer les animations par les vidéos.
+- Enlever « Version d'essai » et la ligne `noindex` dans `index.html`.
+
+Bibliothèques incluses : jsQR (Apache 2.0), qrcode-generator (MIT). Polices : Anton, Barlow Condensed, Inter (SIL OFL).
