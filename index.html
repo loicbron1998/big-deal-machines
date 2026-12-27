@@ -19,10 +19,12 @@
 <div id="app">
 <main id="view" tabindex="-1">
 <section id="home">
-  <div class="hero" role="img" aria-label="Le gorille Big Deal Gym peint sur le mur de la salle"><span>Version d’essai</span></div>
+  <div class="hero" role="img" aria-label="Le gorille Big Deal Gym peint sur le mur de la salle"><span>Version d’essai</span><em class="etat"></em></div>
   <div class="lead"><h1>Scanne ta machine</h1><p>Touche Scanner en bas à droite : la démonstration s'ouvre tout de suite. Ou choisis un exercice dans la liste.</p>
   <button class="inst" id="inst" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Installer l’app sur mon téléphone</button></div>
   <div class="pad">
+    <div id="vus" hidden><h3>Vus récemment</h3><div class="bande" id="vusl"></div></div>
+    <h3 class="tous">Tous les exercices</h3>
     <input id="q" type="search" placeholder="Chercher un exercice ou un muscle" aria-label="Chercher un exercice ou un muscle">
     <div class="filters"><label class="sel">Partie du corps<select id="fcorps"></select></label><label class="sel">Engin<select id="fengin"></select></label></div>
     <div class="res"><p class="note" id="count" role="status"></p><button id="raz" hidden>Tout afficher</button></div>
@@ -32,7 +34,7 @@
   <button class="flot" data-go="scanner"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" aria-hidden="true"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5M7 12h10"/></svg>Scanner</button>
 </section>
 <section id="scan" hidden>
-  <div class="pad"><h1>Scanner</h1><p class="note">Vise le QR code collé sur la machine.</p></div>
+  <div class="tete"><h1>Scanner</h1><p>Vise le QR code collé sur la machine.</p></div>
   <div class="finder" id="finder">
     <video id="cam" playsinline muted hidden></video><p class="vide" id="vide">La caméra est éteinte</p>
     <svg class="corners" viewBox="0 0 250 270" aria-hidden="true"><path stroke-linecap="round" d="M3 46V31A28 28 0 0 1 31 3h15M204 3h15a28 28 0 0 1 28 28v15M247 224v15a28 28 0 0 1-28 28h-15M46 267H31a28 28 0 0 1-28-28v-15"/></svg><div class="beam"></div>
@@ -40,9 +42,14 @@
   <div class="pad"><button class="cta" id="go">Allumer la caméra</button><p class="note" id="smsg" role="status" style="font-size:15px;margin:14px 0 8px;min-height:24px"></p><button class="inst" data-go="machines">Choisir dans la liste</button></div>
 </section>
 
-<section id="favs" hidden><div class="pad"><h1>Favoris</h1><p id="nofav" style="margin:14px 0 20px;color:var(--soft)">Rien ici pour l'instant. Touche le cœur en haut à droite d'un exercice pour l'ajouter.</p><div class="grid" id="favlist" style="margin-top:18px"></div></div></section>
-<section id="story" hidden><div class="pad">
-  <h1>Ta story</h1><p class="note" style="font-size:15px;margin-top:4px">Choisis un visuel, télécharge-le et pose-le sur ta photo.</p>
+<section id="favs" hidden><div class="tete"><h1>Pour moi</h1><p>Tes exercices, ta séance, tes notes.</p></div><div class="pad">
+  <div class="fonds" id="volets" role="group" aria-label="Contenu"><button data-v="fav">Favoris</button><button data-v="se">Ma séance</button></div>
+  <div id="vfav"><p id="nofav" class="vide2">Rien ici pour l'instant. Touche le cœur en haut à droite d'un exercice pour l'ajouter.</p><div class="grid" id="favlist"></div></div>
+  <div id="vse" hidden><p id="sevide" class="vide2">Ta séance est vide. Ouvre un exercice et touche « Ajouter à ma séance ».</p>
+    <div class="res" id="setete" hidden><p id="secompte" role="status"></p><button id="sereset" hidden>Tout décocher</button></div><ul id="selist"></ul></div>
+  <p class="note" style="margin-top:22px">Tes favoris, ta séance et tes notes restent sur ton natel. Si tu changes de natel ou supprimes l’app, ils sont perdus.</p>
+</div></section>
+<section id="story" hidden><div class="tete"><h1>Ta story</h1><p>Choisis un visuel et pose-le sur ta photo.</p></div><div class="pad">
   <div class="fonds" id="familles" role="group" aria-label="Type de visuel"><button data-g="patch">Patchs</button><button data-g="large">Visuels larges</button></div>
   <div class="apercu" id="apercu"><canvas id="rendu" role="img" aria-label="Aperçu du sticker"></canvas></div>
   <div class="choixs" id="modeles" role="group" aria-label="Modèle de sticker"></div>
@@ -51,9 +58,7 @@
   <p class="note" id="smot" role="status" style="font-size:15px;margin-top:12px;min-height:24px;text-align:center"></p>
 </div></section>
 
-<section id="contact" hidden><div class="pad">
-  <img src="images/logo.webp" alt="Big Deal Gym" style="display:block;width:150px;margin:4px auto 16px">
-  <h1>Contact</h1>
+<section id="contact" hidden><div class="tete"><h1>Contact</h1><p><em class="etat"></em></p></div><div class="pad">
   <div class="duo2"><a class="cta" href="tel:+41763962164"><svg fill="none" stroke="#fff" stroke-width="2.200" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>Appeler</a><a class="cta" href="https://wa.me/41763962164" target="_blank" rel="noopener"><svg fill="none" stroke="#fff" stroke-width="2.200" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.300-4A8 8 0 1 1 8.500 19.200z"/></svg>WhatsApp</a></div>
   <div class="ct">
   <a href="https://www.google.com/maps/dir/?api=1&amp;destination=47.353987,7.3449461" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-7 7-12a7 7 0 1 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.500"/></svg><span><small>Adresse, ouvre l’itinéraire</small>Rue Saint-Georges 6, entrée D, 2800 Delémont</span></a>
@@ -66,7 +71,7 @@
 </main>
 <nav aria-label="Navigation">
 <button data-go="machines"><svg viewBox="0 0 24 24"><path d="M2 12h20M6 6v12M18 6v12M3 9v6M21 9v6"/></svg>Exercices</button>
-<button data-go="favoris"><svg viewBox="0 0 24 24"><path d="M12 20S3 14.5 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.500C21 14.500 12 20 12 20z"/></svg>Favoris</button>
+<button data-go="favoris"><svg viewBox="0 0 24 24"><path d="M12 20S3 14.5 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.500C21 14.500 12 20 12 20z"/></svg>Pour moi</button>
 <button data-go="story"><svg viewBox="0 0 24 24"><path d="M20 12.500V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h5.500z"/><path d="M20 12.500h-4.500a3 3 0 0 0-3 3V20"/></svg>Story</button>
 <button data-go="contact"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>Contact</button>
 </nav>
@@ -79,12 +84,15 @@
   <div class="pad">
     <p class="note" id="prov">Animation provisoire : la vidéo tournée dans la salle prendra cette place.</p>
     <h1 id="fn" style="margin-top:14px"></h1><p id="fm" style="color:var(--soft);margin-top:6px"></p>
-    
+    <button class="inst" id="aseance" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M4 12h10M4 18h6M18 13v8M14 17h8"/></svg><span>Ajouter à ma séance</span></button>
+    <label class="note2"><b>Ma note</b><textarea id="note" rows="2" maxlength="240" placeholder="Siège au cran 4, charge, sensation…"></textarea><small id="nmot" role="status"></small></label>
     <h3>Muscles travaillés</h3><div class="mus"><div class="duo" id="duo"></div><div class="mb" id="mb"></div></div>
+    <h3>Machine occupée ?</h3><p class="note" style="margin:-4px 0 12px">Ces exercices travaillent les mêmes muscles.</p><div id="autres"></div>
     <h3>Se préparer</h3><ul id="fr"></ul>
     <h3>Faire le mouvement</h3><ol id="fe"></ol>
     <div class="err"><h3>À éviter</h3><ul id="fx"></ul></div>
     <div class="qr"><div id="fqr"></div><div><b>Le QR code de cet exercice</b><p class="note">Collé sur la machine ou le poste, il ouvre directement cette fiche.</p></div></div>
+    <a class="inst" id="souci" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2.500 20h19zM12 10v4.500M12 17.300v.2"/></svg>Signaler un souci sur cette machine</a>
     <p class="note" style="margin-top:22px">Textes d'exemple, à valider par un coach de la salle. En cas de douleur, arrête et demande conseil.</p>
     <button class="back end"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3L6 12l9 9"/></svg>Retour</button>
   </div>
