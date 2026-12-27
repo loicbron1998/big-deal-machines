@@ -1,7 +1,7 @@
 'use strict';
 {
 // adresse définitive imprimée sur les autocollants, une fois le domaine branché
-const ADRESSE='machines.bigdealgym.ch',BASE=location.origin+location.pathname.replace(/index\.html$/,'');
+const ADRESSE='app.bigdealgym.ch',BASE=location.origin+location.pathname.replace(/index\.html$/,'');
 const $=i=>document.getElementById(i);
 const M=EXERCICES;
 const TYPE={'biceps-poulie':'Poulie','triceps-poulie':'Poulie','tirage-vertical':'Poulie','rowing-assis':'Poulie','hip-thrust':'Barre et haltères',velo:'Cardio'};

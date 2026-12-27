@@ -14,8 +14,26 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Big Deal">
 <link rel="stylesheet" href="style.css">
+<script>
+// ouverture : une fois par lancement, jamais après un scan (la fiche doit s'ouvrir tout de suite)
+try{if(location.hash.length<2&&!sessionStorage.getItem('ouvert')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('ouverture');sessionStorage.setItem('ouvert','1')}catch(e){}
+</script>
 </head>
 <body>
+<div id="intro" aria-hidden="true"><section><div><span>BIG DEAL &nbsp; BIG DEAL &nbsp; BIG DEAL &nbsp; BIG DEAL &nbsp; BIG DEAL &nbsp; BIG DEAL &nbsp; BIG DEAL &nbsp; BIG DEAL &nbsp; BIG DEAL &nbsp; BIG DEAL &nbsp; </span></div><div><span>BIG DEAL &nbsp; BIG DEAL &nbsp; BIG DEAL &nbsp; BIG DEAL &nbsp; BIG DEAL &nbsp; BIG DEAL &nbsp; BIG DEAL &nbsp; BIG DEAL &nbsp; BIG DEAL &nbsp; BIG DEAL &nbsp; </span></div><div><span>BIG DEAL &nbsp; BIG DEAL &nbsp; BIG DEAL &nbsp; BIG DEAL &nbsp; BIG DEAL &nbsp; BIG DEAL &nbsp; BIG DEAL &nbsp; BIG DEAL &nbsp; BIG DEAL &nbsp; BIG DEAL &nbsp; </span></div></section><img src="images/logo.webp" alt=""></div>
+<script>
+{
+const intro=document.getElementById('intro'),logo=intro.querySelector('img'),fin=()=>intro.remove();
+if(!document.documentElement.classList.contains('ouverture'))fin();
+else{
+  const jouer=()=>intro.classList.add('go');
+  logo.complete?jouer():(logo.onload=logo.onerror=jouer);
+  intro.addEventListener('animationend',e=>{if(e.target===intro)fin()});
+  intro.addEventListener('click',fin);
+  setTimeout(fin,4500); // sécurité si l'image tarde
+}
+}
+</script>
 <div id="app">
 <main id="view" tabindex="-1">
 <section id="home">

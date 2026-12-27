@@ -18,11 +18,11 @@ Tout changement sur `main` est mis en ligne automatiquement, une fois GitHub Pag
 2. Settings > Pages : Source « Deploy from a branch », branche `main`, dossier `/ (root)`.
 3. L'app est sur https://loicbron1998.github.io/big-deal-machines/
 
-## Adresse machines.bigdealgym.ch
+## Adresse app.bigdealgym.ch
 
-1. Chez Infomaniak, ajouter un enregistrement `CNAME` : `machines` vers `loicbron1998.github.io`.
-2. Dans Settings > Pages > Custom domain, saisir `machines.bigdealgym.ch`, puis cocher « Enforce HTTPS ».
-3. Vérifier l'adresse avec un vrai QR code, et seulement ensuite imprimer les autocollants (`https://machines.bigdealgym.ch/#dips`).
+1. Chez Infomaniak, ajouter un enregistrement `CNAME` : `app` vers `loicbron1998.github.io`.
+2. Dans Settings > Pages > Custom domain, saisir `app.bigdealgym.ch`, puis cocher « Enforce HTTPS ».
+3. Vérifier l'adresse avec un vrai QR code, et seulement ensuite imprimer les autocollants (`https://app.bigdealgym.ch/#dips`).
 
 ## Avant l'ouverture aux clients
 

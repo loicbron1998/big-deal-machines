@@ -1,5 +1,5 @@
 // Garde l'app disponible hors ligne. En ligne, on prend toujours la dernière version publiée.
-const CACHE='big-deal-machines-1';
+const CACHE='big-deal-machines-2';
 const FICHIERS=["./", "style.css", "app.js", "exercices.js", "manifest.webmanifest", "lib/qrcode.js", "lib/jsQR.js", "images/logo.webp", "images/mural.webp", "polices/anton-latin-400-normal.woff2", "polices/barlow-condensed-latin-600-normal.woff2", "polices/barlow-condensed-latin-700-normal.woff2", "polices/inter-latin-400-normal.woff2", "polices/inter-latin-500-normal.woff2", "polices/inter-latin-600-normal.woff2", "icones/icone-192.png"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHIERS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('big-deal-machines-')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
