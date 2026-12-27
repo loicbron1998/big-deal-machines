@@ -3,7 +3,7 @@
 {
 const $=i=>document.getElementById(i);
 const ROUGE='#e3120b',NOIR='#0b0b0c',BLANC='#f4f4f4',GRIS='#c9ccd0';
-const etat={modele:'decoupe',teinte:'rouge',fond:'rien',photo:null};
+const etat={modele:'decoupe',fond:'rien',photo:null};
 const images={};let pret=null,blob=null,tour=0;
 const image=src=>new Promise((ok,non)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=non;i.src=src});
 const toile=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
@@ -11,14 +11,9 @@ const police=(x,t,f)=>x.font=`${f?'700 ':''}${t}px ${f||"Anton, Impact, sans-ser
 // écrit au centre, en réduisant la taille si le texte est trop long
 function ecrire(x,t,cx,cy,max,taille,couleur,f){let s=taille;police(x,s,f);while(s>24&&x.measureText(t).width>max)police(x,s-=4,f);x.fillStyle=couleur;x.textAlign='center';x.textBaseline='middle';x.fillText(t,cx,cy+s*.04);return s}
 const bloc=(x,X,Y,w,h,r,c)=>{x.beginPath();x.roundRect(X,Y,w,h,r);x.fillStyle=c;x.fill()};
-// c = couleur, s = texte posé dessus, v = version vive pour les textes sur noir
-const TEINTES={rouge:{n:'Rouge',c:'#e3120b',s:'#ffffff',v:'#ff4a3d',f:'#5c0f0a'},blanc:{n:'Noir et blanc',c:'#f4f4f4',s:'#0b0b0c',v:'#f4f4f4',f:'#3c3f44'},or:{n:'Or',c:'#f0b429',s:'#0b0b0c',v:'#ffc94a',f:'#5a3f08'},glace:{n:'Bleu',c:'#37b4ff',s:'#0b0b0c',v:'#5cc4ff',f:'#0b3a5a'},acide:{n:'Vert acide',c:'#b9f227',s:'#0b0b0c',v:'#c8ff3d',f:'#38500a'}};
-let T=TEINTES.rouge;
-const rvb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),garde={};
-// recolore uniquement le rouge du logo
-function teint(nom){const k=nom+T.c;if(garde[k])return garde[k];const im=images[nom],c=toile(im.width,im.height),x=c.getContext('2d');x.drawImage(im,0,0);
-  if(T.c!=='#e3120b'){const d=x.getImageData(0,0,c.width,c.height),p=d.data,q=rvb(T.c);for(let i=0;i<p.length;i+=4){const m=Math.max(p[i+1],p[i+2]),r=p[i]-m;if(r>14){const f=Math.min(1,r/200);for(let j=0;j<3;j++)p[i+j]=m+(q[j]-m)*f}}x.putImageData(d,0,0)}
-  return garde[k]=c}
+// couleurs de la salle : c = rouge, s = texte posé dessus, v = rouge vif pour les textes sur noir, f = rouge sombre des fonds
+const T={c:'#e3120b',s:'#ffffff',v:'#ff4a3d',f:'#5c0f0a'};
+const teint=nom=>images[nom];
 const pose=(x,im,cx,y,w)=>x.drawImage(im,cx-w/2,y,w,w*im.height/im.width);
 const logo=(x,cx,y,w)=>pose(x,teint('logo'),cx,y,w);
 const texte=()=>$('stexte').value.trim().toUpperCase();
@@ -57,17 +52,17 @@ const MODELES={
   // affiche rétro : rayons, trame et ruban
   retro:{nom:'Rétro',champ:'texte',w:1040,h:1080,f(x){
     x.save();x.beginPath();x.arc(520,540,470,0,7);x.fillStyle='#f3e7d0';x.fill();x.clip();
-    for(let i=0;i<24;i+=2){x.beginPath();x.moveTo(520,600);x.arc(520,600,760,i*Math.PI/12,(i+1)*Math.PI/12);x.closePath();x.fillStyle=T.c==='#f4f4f4'?'#9a9da3':T.c;x.fill()}
+    for(let i=0;i<24;i+=2){x.beginPath();x.moveTo(520,600);x.arc(520,600,760,i*Math.PI/12,(i+1)*Math.PI/12);x.closePath();x.fillStyle=T.c;x.fill()}
     x.fillStyle='#0b0b0c';for(let r=0;r<26;r++)for(let c=0;c<44;c++){const X=c*24+(r%2?12:0),Y=640+r*18,s=Math.max(0,(Y-640)/420)*13;x.beginPath();x.arc(X,Y,s,0,7);x.fill()}
     x.restore();x.lineWidth=26;x.strokeStyle=NOIR;x.beginPath();x.arc(520,540,470,0,7);x.stroke();
     contourer(x,c=>pose(c,teint('gorille'),520,70,960),1040,1080,10,'#f3e7d0');
-    const n=T.c==='#f4f4f4'?'#f4f4f4':T.c;x.fillStyle='#000';chemin(x,[[70,735],[160,690],[160,860],[70,905],[105,820]]);x.fill();chemin(x,[[970,735],[880,690],[880,860],[970,905],[935,820]]);x.fill();
+    const n=T.c;x.fillStyle='#000';chemin(x,[[70,735],[160,690],[160,860],[70,905],[105,820]]);x.fill();chemin(x,[[970,735],[880,690],[880,860],[970,905],[935,820]]);x.fill();
     bloc(x,110,660,820,190,18,n);ecrire(x,'BIG DEAL GYM',520,755,740,150,T.s);
     plaque(x,520,925,560,104,texte(),NOIR,'#fff')}},
   // image qui saute
   glitch:{nom:'Glitch',champ:'texte',w:1000,h:()=>texte()?1030:760,f(x){
     const c=toile(1000,1030),y=c.getContext('2d');logo(y,500,10,820);if(texte()){bloc(y,120,800,760,170,12,NOIR);ecrire(y,texte(),500,885,680,120,'#fff')}
-    const ton=k=>{const t=toile(1000,1030),z=t.getContext('2d');z.drawImage(c,0,0);z.globalCompositeOperation='source-in';z.fillStyle=k;z.fillRect(0,0,1000,1030);return t},A=ton(T.c==='#f4f4f4'?'#9fa3a9':T.c),B=ton(T.c==='#37b4ff'?'#ff3d81':'#19e3ff'),h=hasard(99);
+    const ton=k=>{const t=toile(1000,1030),z=t.getContext('2d');z.drawImage(c,0,0);z.globalCompositeOperation='source-in';z.fillStyle=k;z.fillRect(0,0,1000,1030);return t},A=ton(T.c),B=ton('#19e3ff'),h=hasard(99);
     let Y=0;while(Y<1030){const e=Math.min(1030-Y,14+h()*70|0),s=h()<.34?(h()-.5)*96:0;x.drawImage(A,0,Y,1000,e,s-16,Y,1000,e);x.drawImage(B,0,Y,1000,e,s+16,Y,1000,e);x.drawImage(c,0,Y,1000,e,s,Y,1000,e);Y+=e}
     x.globalAlpha=.16;x.globalCompositeOperation='source-atop';x.fillStyle='#000';for(let i=0;i<1030;i+=8)x.fillRect(0,i,1000,3)}},
   // t-shirt : BIG DEAL empilé derrière le gorille
@@ -150,7 +145,7 @@ const ORDRE=['decoupe','jura','disque','ticket','neon','mur','street','peinture'
 function contourer(x,f,w,h,e,couleur){const a=toile(w,h);f(a.getContext('2d'));const b=toile(w,h),y=b.getContext('2d');y.drawImage(a,0,0);y.globalCompositeOperation='source-in';y.fillStyle=couleur;y.fillRect(0,0,w,h);for(let i=0;i<24;i++)x.drawImage(b,Math.cos(i*Math.PI/12)*e,Math.sin(i*Math.PI/12)*e);x.drawImage(a,0,0)}
 // contour blanc, comme un autocollant découpé
 async function sticker(id){
-  T=TEINTES[etat.teinte];const d=MODELES[id],w=d.w,h=typeof d.h==='function'?d.h():d.h;if(d.grand){const c=toile(w,h);d.f(c.getContext('2d'));return c}
+  const d=MODELES[id],w=d.w,h=typeof d.h==='function'?d.h():d.h;if(d.grand){const c=toile(w,h);d.f(c.getContext('2d'));return c}
   const B=22,brut=toile(w+2*B,h+2*B),x=brut.getContext('2d');x.translate(B,B);d.f(x,w,h);
   const om=toile(brut.width,brut.height),o=om.getContext('2d');o.drawImage(brut,0,0);o.globalCompositeOperation='source-in';o.fillStyle='#fff';o.fillRect(0,0,om.width,om.height);
   const c=toile(brut.width,brut.height),y=c.getContext('2d');for(let i=0;i<32;i++)y.drawImage(om,Math.cos(i*Math.PI/16)*(B-6),Math.sin(i*Math.PI/16)*(B-6));
@@ -177,7 +172,6 @@ function ui(){
   const m=MODELES[etat.modele];$('ltexte').hidden=!m.champ;$('fonds').hidden=!!m.grand;$('sphotob').hidden=!m.photo;
   document.querySelectorAll('#familles button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.g==='1')===!!m.grand));
   document.querySelectorAll('#modeles button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===etat.modele));
-  document.querySelectorAll('#teintes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===etat.teinte));
   document.querySelectorAll('#fonds button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===etat.fond));
   $('smot').textContent=!m.grand&&etat.fond==='rien'?'Touche « Copier », puis colle le sticker dans ta story.':'Image au format story, prête à publier.';
 }
@@ -187,8 +181,6 @@ const liste=()=>MODELES[etat.modele].grand?Object.keys(GRANDS):ORDRE;
 const menu=()=>{$('modeles').innerHTML=liste().map(i=>`<button data-s="${i}"><canvas></canvas><span>${MODELES[i].nom}</span></button>`).join('');$('modeles').scrollLeft=0};menu();
 $('familles').onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset.g==='1';if(g===!!MODELES[etat.modele].grand)return;etat.modele=g?'gcarte':'decoupe';menu();maj();vignettes().catch(()=>{})};
 $('sphotob').onclick=()=>{$('sphoto').value='';$('sphoto').click()};
-$('teintes').innerHTML=Object.entries(TEINTES).map(([i,t])=>`<button data-c="${i}" aria-label="${t.n}"><i style="background:${t.c}"></i></button>`).join('');
-$('teintes').onclick=e=>{const b=e.target.closest('button');if(b){etat.teinte=b.dataset.c;maj();vignettes().catch(()=>{})}};
 $('modeles').onclick=e=>{const b=e.target.closest('button');if(b){etat.modele=b.dataset.s;maj()}};
 let att=0;$('stexte').oninput=()=>{blob=null;clearTimeout(att);att=setTimeout(maj,200)};
 $('fonds').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f==='photo'){$('sphoto').value='';$('sphoto').click();return}etat.fond=b.dataset.f;maj()};
