@@ -140,9 +140,9 @@ let grp='Tous',typ=ALL,cur=null,playing=!matchMedia('(prefers-reduced-motion:red
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function list(){
   // une option sans aucun exercice pour l'autre filtre est grisée
-  const opt=(id,all,vals,cur,ok)=>{const e=$(id);e.innerHTML=[all,...vals].map(v=>`<option${v===cur?' selected':''}${v!==all&&v!==cur&&!M.some(m=>ok(m,v))?' disabled':''}>${v}</option>`).join('');e.className=cur===all?'':'act'};
-  opt('fcorps','Tous',ORD,grp,(m,v)=>m.g===v&&(typ===ALL||m.t===typ));
-  opt('fengin',ALL,ENG,typ,(m,v)=>m.t===v&&(grp==='Tous'||m.g===grp));
+  const opt=(id,all,vals,cur,ok,nom,tout)=>{const e=$(id);e.innerHTML=[all,...vals].map(v=>`<option value="${v}"${v===cur?' selected':''}${v!==all&&v!==cur&&!M.some(m=>ok(m,v))?' disabled':''}>${v!==all?v:cur===all?nom:tout}</option>`).join('');e.className=cur===all?'':'act'};
+  opt('fcorps','Tous',ORD,grp,(m,v)=>m.g===v&&(typ===ALL||m.t===typ),'Partie du corps','Tout le corps');
+  opt('fengin',ALL,ENG,typ,(m,v)=>m.t===v&&(grp==='Tous'||m.g===grp),'Engin','Tous les engins');
   const q=norm($('q').value.trim()),r=M.filter(m=>(grp==='Tous'||m.g===grp)&&(typ===ALL||m.t===typ)&&norm([m.n,m.g,m.t,m.m].join(' ')).includes(q));
   $('list').innerHTML=r.map(card).join('');$('none').hidden=r.length>0;$('count').textContent=r.length+(r.length>1?' exercices':' exercice');$('raz').hidden=grp==='Tous'&&typ===ALL&&!$('q').value;
 }

@@ -25,10 +25,9 @@
   <button class="inst" id="inst" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Installer l’app sur mon téléphone</button></div>
   <button class="annonce" id="annonce" data-go="actus" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3.500l8.500 5V5L7.500 10zM19.500 9.500a4 4 0 0 1 0 5M8 14l1 6h2.500"/></svg><span><small id="annk">Actualité</small><b id="annt"></b></span><svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
   <div class="pad">
-    <h3 class="tous">Tous les exercices</h3>
     <input id="q" type="search" placeholder="Chercher un exercice ou un muscle" aria-label="Chercher un exercice ou un muscle">
-    <div class="filters"><label class="sel">Partie du corps<select id="fcorps"></select></label><label class="sel">Engin<select id="fengin"></select></label></div>
-    <div class="res"><p class="note" id="count" role="status"></p><button id="raz" hidden>Tout afficher</button></div>
+    <div class="filters"><div class="sel"><select id="fcorps" aria-label="Partie du corps"></select></div><div class="sel"><select id="fengin" aria-label="Engin"></select></div></div>
+    <div class="res"><h3><span id="count" role="status"></span></h3><button id="raz" hidden>Tout afficher</button></div>
     <div class="grid" id="list"></div>
     <p id="none" hidden>Aucun exercice trouvé. Essaie un autre mot ou touche « Tout afficher ».</p>
   </div>
