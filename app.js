@@ -335,12 +335,11 @@ const autres=m=>{const f=id=>(MUS[id]||'/').split('/').map(x=>x.split(' ').filte
   return M.filter(o=>o!==m).map(o=>{const[c,d]=f(o.id),k=c.filter(x=>a.includes(x)).length*4+c.filter(x=>b.includes(x)).length+d.filter(x=>a.includes(x)||b.includes(x)).length*.6-c.filter(x=>!a.includes(x)).length*1.2+(o.t!==m.t?.5:0)+(o.g===m.g?1:0);return{o,k,p:c.some(x=>a.includes(x))}}).filter(x=>x.p||m.g==='Cardio'&&x.o.g==='Cardio').sort((x,y)=>y.k-x.k).slice(0,3).map(x=>x.o)};
 const vign=(m,e=.35)=>m.photo?`<img src="${photo(m)}" alt="" loading="lazy">`:`<svg viewBox="28 -12 264 212" aria-hidden="true">${draw(m,e)}</svg>`;
 // les derniers exercices ouverts, le plus récent d'abord
-let vus=relire('bdg-vus',[]).filter(by);
-const vusUI=()=>{$('vus').hidden=!vus.length;$('vusl').innerHTML=vus.map(id=>{const m=by(id);return`<button data-go="${id}">${vign(m)}<b>${m.n}</b></button>`}).join('')};
+try{localStorage.removeItem('bdg-vus')}catch(e){} // ancienne liste « vus récemment »
 // souci sur une machine : le message part de WhatsApp, écrit d'avance
 const souci=m=>'https://wa.me/41763962164?text='+encodeURIComponent(`Bonjour, il y a un souci avec « ${m.n} » à la salle : `);
 function options(m){
-  vus=[m.id,...vus.filter(x=>x!==m.id)].slice(0,8);garde('bdg-vus',vus);vusUI();$('souci').href=souci(m);
+  $('souci').href=souci(m);
   $('note').value=notes[m.id]||'';$('nmot').textContent='Gardée sur ton natel. Toi seul la vois.';
   $('autres').innerHTML=autres(m).map(o=>`<button data-go="${o.id}">${vign(o)}<b>${o.n}</b></button>`).join('')}
 $('note').oninput=()=>{if(!cur)return;const v=$('note').value;if(v.trim())notes[cur.id]=v;else delete notes[cur.id];const ok=garde('bdg-notes',notes);clearTimeout(nt);nt=setTimeout(()=>$('nmot').textContent=ok?'Enregistrée sur ton natel.':'Ton navigateur bloque l’enregistrement. La note sera perdue à la fermeture.',350)};
@@ -364,5 +363,5 @@ const OUVRE=5,FERME=23;
 function horaire(){const h=+new Intl.DateTimeFormat('fr-CH',{hour:'2-digit',hourCycle:'h23',timeZone:'Europe/Zurich'}).formatToParts(new Date()).find(p=>p.type==='hour').value,clos=FERMETURES.includes(suisse()),on=!clos&&h>=OUVRE&&h<FERME;
   document.querySelectorAll('.etat').forEach(e=>{e.classList.toggle('on',on);e.textContent=on?`Ouvert jusqu’à ${FERME} h`:clos?'Fermé aujourd’hui':`Fermé, ouvre à ${OUVRE} h`})}
 horaire();setInterval(horaire,6e4);document.addEventListener('visibilitychange',horaire);
-list();vusUI();actusUI();galerie();route();
+list();actusUI();galerie();route();
 }
