@@ -13,7 +13,7 @@ Aucun serveur, aucun compte. Les favoris restent sur le téléphone et les image
 - **Événements à venir** : `EVENEMENTS` dans `actus.js`, puis `node agenda/creer.js` pour créer les fichiers du calendrier.
 - **Favoris et notes** : gardés sur le téléphone du client (`localStorage`), jamais envoyés.
 - **Horaires** : `OUVRE` et `FERME` à la fin de `app.js`, et le texte de l'onglet Contact dans `index.html`.
-- **Stickers de l'onglet Story** : `story.js`. Les images sont créées sur le téléphone, rien n'est envoyé.
+- **Stickers de l'onglet Story** : `story.js`. Les images sont créées sur le téléphone, rien n'est envoyé. Les vignettes toutes faites sont dans `images/story/` : à refaire si un visuel change.
 - **Coordonnées** : l'onglet Contact, dans `index.html`.
 - **Ne jamais changer l'`id`** d'un exercice dont le QR code est déjà collé.
 

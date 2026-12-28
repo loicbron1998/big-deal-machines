@@ -157,10 +157,18 @@ return Object.fromEntries(ordre.map(i=>['p-'+i,{nom:MODELES[i].nom,fixe:!MODELES
 const TOUT={...PATCHS,...MODELES},estPatch=()=>choix.startsWith('p-');
 function visuel(id){const d=TOUT[id];if(d.rendu)return d.rendu();const c=toile(W,typeof d.h==='function'?d.h():d.h);d.f(c.getContext('2d'));return c}
 const dire=t=>$('smot').textContent=t;
-async function rendre(){const moi=++tour;blob=null;await preparer();if(moi!==tour)return;const s=visuel(choix),r=$('rendu');r.width=s.width;r.height=s.height;r.getContext('2d').drawImage(s,0,0);const b=await new Promise(ok=>r.toBlob(ok,'image/png'));if(moi===tour)blob=b}
+// vignettes toutes faites : rien à dessiner tant que personne n'a écrit de texte
+const vues={},sansTexte=id=>TOUT[id].fixe||!$('stexte').value.trim(),vue=id=>vues[id]||(vues[id]=image(`images/story/${id}.webp`).catch(e=>{delete vues[id];throw e}));
+async function rendre(){const moi=++tour,id=choix;blob=null;
+  // l'aperçu montre d'abord la vignette, puis le visuel en pleine qualité une fois l'écran posé
+  if(sansTexte(id))try{const v=await vue(id);if(moi!==tour)return;const r=$('rendu');r.width=v.width*2;r.height=v.height*2;r.getContext('2d').drawImage(v,0,0,r.width,r.height)}catch(e){}
+  if(location.hash!=='#story'){vu=false;return}
+  await preparer();await souffle();if(moi!==tour)return;if(location.hash!=='#story'){vu=false;return}const s=visuel(choix),r=$('rendu');r.width=s.width;r.height=s.height;r.getContext('2d').drawImage(s,0,0);const b=await new Promise(ok=>r.toBlob(ok,'image/png'));if(moi===tour)blob=b}
 function preparer(){return pret||(pret=Promise.all([...['logo','gorille','mot','trait'].map(n=>image(`images/${n}-sticker.webp`).then(i=>images[n]=i)),document.fonts.load('80px Anton','AÉ')]).catch(e=>{pret=null;throw e}))}
-let serie=0;
-async function vignettes(){const moi=++serie;await preparer();for(const id of liste()){await new Promise(o=>setTimeout(o,20));if(moi!==serie)return;const s=visuel(id),c=$('modeles').querySelector(`[data-s=${id}] canvas`);const k=320/Math.max(s.width,s.height);c.width=s.width*k;c.height=s.height*k;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(s,0,0,c.width,c.height)}}
+let serie=0,vu=false;
+// laisse finir la transition d'onglet avant tout dessin lourd
+const souffle=async()=>{do await new Promise(o=>setTimeout(o,40));while(performance.now()-repos.onglet<650)};
+async function vignettes(){const moi=++serie;for(const id of liste()){let s;if(sansTexte(id))s=await vue(id);else{await preparer();await souffle();if(moi!==serie)return;s=visuel(id)}if(moi!==serie)return;const c=$('modeles').querySelector(`[data-s=${id}] canvas`);const k=320/Math.max(s.width,s.height);c.width=s.width*k;c.height=s.height*k;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(s,0,0,c.width,c.height)}}
 const maj=()=>{document.querySelectorAll('#modeles button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===choix));$('ltexte').hidden=!!TOUT[choix].fixe;$('story').classList.toggle('patchs',estPatch());document.querySelectorAll('#familles button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.g==='patch')===estPatch()));dire('');rendre().catch(()=>dire('Le visuel n’a pas pu se charger. Vérifie ta connexion et réessaie.'))};
 const liste=()=>Object.keys(estPatch()?PATCHS:MODELES);
 const menu=()=>{$('modeles').innerHTML=liste().map(i=>`<button data-s="${i}"><canvas></canvas><span>${TOUT[i].nom}</span></button>`).join('')};menu();
@@ -175,6 +183,8 @@ $('senreg').onclick=async()=>{
   if(!blob)await attendre();if(!blob)return dire('Le visuel n’est pas prêt. Réessaie dans un instant.');
   if(iphone&&navigator.canShare&&navigator.canShare({files:[fichier()]})){try{await navigator.share({files:[fichier()]});return}catch(e){if(e.name==='AbortError')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`big-deal-${choix.replace('p-','patch-')}.png`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);dire('Visuel téléchargé.')};
-let vu=false;const ouvrir=()=>{if(location.hash==='#story'&&!vu){vu=true;maj();vignettes().catch(()=>{vu=false})}};
-addEventListener('hashchange',ouvrir);ouvrir();
+const ouvrir=()=>{if(vu)return;vu=true;maj();vignettes().catch(()=>{vu=false})};
+addEventListener('hashchange',()=>{if(location.hash==='#story')ouvrir()});if(location.hash==='#story')ouvrir();
+// en arrière-plan : aperçu et vignettes prêts avant la première ouverture
+addEventListener('precharge',()=>{if(!vu)ouvrir()});
 }

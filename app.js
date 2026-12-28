@@ -168,7 +168,11 @@ async function allumer(){
     lecteur=setTimeout(lire,160)};
   lire();
 }
-function favUI(){const n=favs.filter(by).length,mf=$('mesfav'),nb=mf.querySelector('b'),ici=vue==='favs';mf.classList.toggle('ret',ici);mf.dataset.go=ici?avant:'favoris';mf.querySelector('span').textContent=ici?'Retour':'Favoris';mf.setAttribute('aria-label',ici?'Retour':n?`Favoris, ${n}`:'Favoris');nb.textContent=n;nb.hidden=ici||!n;document.querySelectorAll('#list [data-fav]').forEach(b=>b.setAttribute('aria-pressed',favs.includes(b.dataset.fav)));$('nofav').hidden=favs.length>0;$('favlist').innerHTML=M.filter(m=>favs.includes(m.id)).map(card).join('');if(cur){const on=favs.includes(cur.id);$('fav').setAttribute('aria-pressed',on);$('fav').textContent=on?'♥ Favori':'♡ Favori'}}
+// ne redessine un bloc que si son contenu a changé : les photos restent en place
+function poser(id,h){const e=$(id);if(e.fait!==h){e.fait=h;e.innerHTML=h}}
+window.repos={geste:-1e4,onglet:-1e4}; // partagé avec story.js
+for(const t of['pointerdown','touchmove','wheel','keydown','hashchange'])addEventListener(t,()=>{repos.geste=performance.now();if(t==='hashchange')repos.onglet=repos.geste},{passive:true,capture:true});
+function favUI(){const n=favs.filter(by).length,mf=$('mesfav'),nb=mf.querySelector('b'),ici=vue==='favs';mf.classList.toggle('ret',ici);mf.dataset.go=ici?avant:'favoris';mf.querySelector('span').textContent=ici?'Retour':'Favoris';mf.setAttribute('aria-label',ici?'Retour':n?`Favoris, ${n}`:'Favoris');nb.textContent=n;nb.hidden=ici||!n;document.querySelectorAll('#list [data-fav]').forEach(b=>b.setAttribute('aria-pressed',favs.includes(b.dataset.fav)));$('nofav').hidden=favs.length>0;poser('favlist',M.filter(m=>favs.includes(m.id)).map(card).join(''));if(cur){const on=favs.includes(cur.id);$('fav').setAttribute('aria-pressed',on);$('fav').textContent=on?'♥ Favori':'♡ Favori'}}
 const li=a=>a.map(x=>`<li>${x}</li>`).join('');
 const icon=()=>{$('play').innerHTML=playing?'<svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M5 2l16 10L5 22z"/></svg>';$('play').setAttribute('aria-label',playing?'Pause':'Lecture')};
 function frame(){
@@ -297,8 +301,8 @@ const nonLus=()=>({news:enCours().filter(a=>!lues.includes(cleActu(a))),ev:aVeni
 let aseg='news';
 function actusUI(){
   const l=enCours(),ev=aVenir(),{news:neuves,ev:nev}=nonLus();
-  $('noactu').hidden=l.length>0;$('noev').hidden=ev.length>0;$('evl').innerHTML=ev.map(e=>evCarte(e,nev.includes(e))).join('');
-  $('actul').innerHTML=l.map(a=>`<article class="actu">${a.photo?`<img src="${ech(a.photo)}" alt="" loading="lazy">`:''}<div><small>${dateFr(a.date)}${neuves.includes(a)?'<em>Nouveau</em>':''}</small><h2>${ech(a.titre)}</h2><p>${ech(a.texte||'').replace(/\n/g,'<br>')}</p>${a.machines?`<div class="machs">${a.machines.map(by).filter(m=>m&&m.photo).map((m,i)=>`<button data-go="${m.id}"><img src="${photo(m,!i)}" alt="" loading="lazy"><b>${m.n}</b></button>`).join('')}</div>`:''}${lienSur(a.lien)?`<a class="cta" href="${ech(a.lien)}" target="_blank" rel="noopener">${ech(a.bouton||'En savoir plus')}</a>`:''}</div></article>`).join('');
+  $('noactu').hidden=l.length>0;$('noev').hidden=ev.length>0;poser('evl',ev.map(e=>evCarte(e,nev.includes(e))).join(''));
+  poser('actul',l.map(a=>`<article class="actu">${a.photo?`<img src="${ech(a.photo)}" alt="" loading="lazy">`:''}<div><small>${dateFr(a.date)}${neuves.includes(a)?'<em>Nouveau</em>':''}</small><h2>${ech(a.titre)}</h2><p>${ech(a.texte||'').replace(/\n/g,'<br>')}</p>${a.machines?`<div class="machs">${a.machines.map(by).filter(m=>m&&m.photo).map((m,i)=>`<button data-go="${m.id}"><img src="${photo(m,!i)}" alt="" loading="lazy"><b>${m.n}</b></button>`).join('')}</div>`:''}${lienSur(a.lien)?`<a class="cta" href="${ech(a.lien)}" target="_blank" rel="noopener">${ech(a.bouton||'En savoir plus')}</a>`:''}</div></article>`).join(''));
   actusPoints()}
 function actusPoints(){
   const{news:neuves,ev:nev}=nonLus(),n=neuves.length+nev.length;
@@ -369,4 +373,16 @@ function horaire(){const h=+new Intl.DateTimeFormat('fr-CH',{hour:'2-digit',hour
   document.querySelectorAll('.etat').forEach(e=>{e.classList.toggle('on',on);e.textContent=on?`Ouvert jusqu’à ${FERME} h`:clos?'Fermé aujourd’hui':`Fermé, ouvre à ${OUVRE} h`})}
 horaire();setInterval(horaire,6e4);document.addEventListener('visibilitychange',horaire);
 list();actusUI();galerie();route();
+// une fois l'app affichée, tout le reste se charge en arrière-plan, du plus utile au plus lourd
+async function precharger(){
+  const pause=async()=>{while(performance.now()-repos.geste<350)await new Promise(o=>setTimeout(o,120))},eco=navigator.connection&&navigator.connection.saveData;
+  // les photos déjà dans les onglets cachés
+  const la=[...document.querySelectorAll('#actus img,#favs img,#galerie img,#list img')];
+  await Promise.all([0,1,2].map(async()=>{let i;while(i=la.shift()){await pause();i.loading='eager';try{await i.decode()}catch(e){}}}));
+  dispatchEvent(new Event('precharge'));if(eco)return;
+  // puis les grandes, gardées pour l'ouverture d'une fiche, d'une photo et pour le hors-ligne
+  const gr=[...GALERIE.map(p=>p.mini||p.src),...M.filter(m=>m.photo).map(m=>photo(m,1)),...GALERIE.map(p=>p.src)];
+  for(const u of new Set(gr)){await pause();await new Promise(o=>{const i=new Image();i.onload=i.onerror=o;i.src=u})}
+}
+const pret=()=>setTimeout(precharger,400);document.readyState==='complete'?pret():addEventListener('load',pret,{once:true});
 }
