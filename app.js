@@ -168,7 +168,7 @@ async function allumer(){
     lecteur=setTimeout(lire,160)};
   lire();
 }
-function favUI(){const n=favs.filter(by).length,mf=$('mesfav'),nb=mf.querySelector('b');mf.setAttribute('aria-label',n?`Mes favoris, ${n}`:'Mes favoris');nb.textContent=n;nb.hidden=!n;document.querySelectorAll('#list [data-fav]').forEach(b=>b.setAttribute('aria-pressed',favs.includes(b.dataset.fav)));$('nofav').hidden=favs.length>0;$('favlist').innerHTML=M.filter(m=>favs.includes(m.id)).map(card).join('');if(cur){const on=favs.includes(cur.id);$('fav').setAttribute('aria-pressed',on);$('fav').textContent=on?'♥ Favori':'♡ Favori'}}
+function favUI(){const n=favs.filter(by).length,mf=$('mesfav'),nb=mf.querySelector('b'),ici=vue==='favs';mf.classList.toggle('ret',ici);mf.dataset.go=ici?avant:'favoris';mf.querySelector('span').textContent=ici?'Retour':'Favoris';mf.setAttribute('aria-label',ici?'Retour':n?`Favoris, ${n}`:'Favoris');nb.textContent=n;nb.hidden=ici||!n;document.querySelectorAll('#list [data-fav]').forEach(b=>b.setAttribute('aria-pressed',favs.includes(b.dataset.fav)));$('nofav').hidden=favs.length>0;$('favlist').innerHTML=M.filter(m=>favs.includes(m.id)).map(card).join('');if(cur){const on=favs.includes(cur.id);$('fav').setAttribute('aria-pressed',on);$('fav').textContent=on?'♥ Favori':'♡ Favori'}}
 const li=a=>a.map(x=>`<li>${x}</li>`).join('');
 const icon=()=>{$('play').innerHTML=playing?'<svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M5 2l16 10L5 22z"/></svg>';$('play').setAttribute('aria-label',playing?'Pause':'Lecture')};
 function frame(){
@@ -233,20 +233,20 @@ function passage(dlg){
   G.querySelectorAll('span').forEach((e,i)=>ga.push(e.animate([{transform:`translateX(${i%2?-14:14}%)`},{transform:`translateX(${i%2?6:-6}%)`}],{duration:D,fill:'both',easing:'ease-out'})));
   gt=setTimeout(()=>{dlg.classList.remove('wait');gt=setTimeout(()=>{G.hidePopover();ga.forEach(a=>a.cancel());ga=[]},D*.55)},D*.45);
 }
-let under='',vue='',retour=false;
+let under='',vue='',avant='machines',retour=false;
 function route(){
   const h=location.hash.slice(1),m=by(h),was=cur;cur=m||null;
   // Contact est une fenêtre : l'onglet ouvert derrière ne change pas
   const ct=h==='contact',K=$('contact');if(!m&&!ct)under=h;
   if(ct){if(!K.open)K.showModal();K.scrollTop=0}else if(K.open)K.close();
   const v=under==='scanner'?'scan':under==='favoris'?'favs':under==='galerie'||under==='story'||under==='actus'?under:'home',S=$('fiche');
-  for(const s of['home','scan','actus','favs','story','galerie'])$(s).hidden=s!==v;$('mesfav').hidden=v==='favs';
+  for(const s of['home','scan','actus','favs','story','galerie'])$(s).hidden=s!==v;if(v!=='favs')avant=v==='home'||v==='scan'?'machines':v;
   // changement d'onglet : le contenu arrive du côté où l'on va
-  const T=['home','actus','favs','story','galerie'],nav=document.querySelector('nav');nav.classList.toggle('fixe',!vue);nav.style.setProperty('--i',Math.max(0,T.indexOf(v)));
+  const T=['home','actus','story','galerie','favs'],nav=document.querySelector('nav');nav.classList.toggle('fixe',!vue||vue==='favs');nav.classList.toggle('sans',v==='favs');if(v!=='favs')nav.style.setProperty('--i',Math.max(0,T.indexOf(v)));
   if(vue&&v!==vue&&!calm.matches){const d=T.indexOf(v)>T.indexOf(vue)?1:-1;$(v).animate([{opacity:0,transform:`translateX(${d*36}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.3,1)'})}
   vue=v;
   if(!m){$('clip').innerHTML='';if(S.open)S.close()}
-  document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.go===(v==='favs'?'favoris':v==='galerie'||v==='story'||v==='actus'?v:'machines');on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
+  document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.go===(v==='favs'||v==='galerie'||v==='story'||v==='actus'?v:'machines');on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
   // après une fiche, on ne rallume pas seul : le même code serait relu aussitôt
   if(v==='scan'&&!m&&!was&&!ct){if(!flux)allumer()}else eteindre();favUI();if(v==='actus'&&!m)actusLues();
   if(m){clock=0;const film=m.video||m.yt,vue_=film||m.photo;for(const x of['anim','barre'])$(x).hidden=!!vue_;$('prov').hidden=!!film;$('prov').textContent=m.photo?'La vidéo explicative de cette machine arrive bientôt.':'Animation provisoire : la vidéo tournée dans la salle prendra cette place.';$('clip').hidden=!vue_;$('clip').classList.toggle('ph',!film&&!!m.photo);
