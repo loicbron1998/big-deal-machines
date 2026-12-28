@@ -152,3 +152,7 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}#actus,#favs,#s
 .moins{display:block;margin:10px auto 0;padding:0 20px;border-radius:22px;background:#232226;font:700 17px var(--cond)}
 /* un trait entre deux publications */
 .pub{scroll-margin-top:14px}.pub+.pub{margin-top:30px;padding-top:8px;border-top:2px solid #ffffff59}
+/* accès aux favoris, en haut à droite */
+main{position:relative}.mesfav{position:absolute;z-index:2;right:12px;top:12px;width:50px;height:50px;padding:0;border-radius:50%;display:grid;place-items:center;background:#141316e6;box-shadow:inset 0 0 0 1.5px #ffffff4d,0 6px 18px #000a;transition:transform .12s}.mesfav[hidden]{display:none}.mesfav:active{transform:scale(.95)}
+.mesfav svg{width:25px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linejoin:round}.mesfav b{position:absolute;right:-3px;top:-3px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#e3120b;color:#fff;font:700 14px/22px var(--cond);text-align:center}.mesfav b[hidden]{display:none}
+.hero span{right:auto;left:16px;top:46px}

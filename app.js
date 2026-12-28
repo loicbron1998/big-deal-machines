@@ -168,7 +168,7 @@ async function allumer(){
     lecteur=setTimeout(lire,160)};
   lire();
 }
-function favUI(){document.querySelectorAll('#list [data-fav]').forEach(b=>b.setAttribute('aria-pressed',favs.includes(b.dataset.fav)));$('nofav').hidden=favs.length>0;$('favlist').innerHTML=M.filter(m=>favs.includes(m.id)).map(card).join('');if(cur){const on=favs.includes(cur.id);$('fav').setAttribute('aria-pressed',on);$('fav').textContent=on?'♥ Favori':'♡ Favori'}}
+function favUI(){const n=favs.filter(by).length,mf=$('mesfav'),nb=mf.querySelector('b');mf.setAttribute('aria-label',n?`Mes favoris, ${n}`:'Mes favoris');nb.textContent=n;nb.hidden=!n;document.querySelectorAll('#list [data-fav]').forEach(b=>b.setAttribute('aria-pressed',favs.includes(b.dataset.fav)));$('nofav').hidden=favs.length>0;$('favlist').innerHTML=M.filter(m=>favs.includes(m.id)).map(card).join('');if(cur){const on=favs.includes(cur.id);$('fav').setAttribute('aria-pressed',on);$('fav').textContent=on?'♥ Favori':'♡ Favori'}}
 const li=a=>a.map(x=>`<li>${x}</li>`).join('');
 const icon=()=>{$('play').innerHTML=playing?'<svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M5 2l16 10L5 22z"/></svg>';$('play').setAttribute('aria-label',playing?'Pause':'Lecture')};
 function frame(){
@@ -240,7 +240,7 @@ function route(){
   const ct=h==='contact',K=$('contact');if(!m&&!ct)under=h;
   if(ct){if(!K.open)K.showModal();K.scrollTop=0}else if(K.open)K.close();
   const v=under==='scanner'?'scan':under==='favoris'?'favs':under==='galerie'||under==='story'||under==='actus'?under:'home',S=$('fiche');
-  for(const s of['home','scan','actus','favs','story','galerie'])$(s).hidden=s!==v;
+  for(const s of['home','scan','actus','favs','story','galerie'])$(s).hidden=s!==v;$('mesfav').hidden=v==='favs';
   // changement d'onglet : le contenu arrive du côté où l'on va
   const T=['home','actus','favs','story','galerie'],nav=document.querySelector('nav');nav.classList.toggle('fixe',!vue);nav.style.setProperty('--i',Math.max(0,T.indexOf(v)));
   if(vue&&v!==vue&&!calm.matches){const d=T.indexOf(v)>T.indexOf(vue)?1:-1;$(v).animate([{opacity:0,transform:`translateX(${d*36}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.3,1)'})}
