@@ -248,7 +248,7 @@ function route(){
   if(!m){$('clip').innerHTML='';if(S.open)S.close()}
   document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.go===(v==='favs'||v==='galerie'||v==='story'||v==='actus'?v:'machines');on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
   // après une fiche, on ne rallume pas seul : le même code serait relu aussitôt
-  if(v==='scan'&&!m&&!was&&!ct){if(!flux)allumer()}else eteindre();favUI();if(v==='actus'&&!m)actusLues();
+  if(v==='scan'&&!m&&!was&&!ct){if(!flux)allumer()}else eteindre();favUI();if(v==='actus'&&!m)actusLues();photosUI(v==='galerie'&&!m);
   if(m){clock=0;const film=m.video||m.yt,vue_=film||m.photo;for(const x of['anim','barre'])$(x).hidden=!!vue_;$('prov').hidden=!!film;$('prov').textContent=m.photo?'La vidéo explicative de cette machine arrive bientôt.':'Animation provisoire : la vidéo tournée dans la salle prendra cette place.';$('clip').hidden=!vue_;$('clip').classList.toggle('ph',!film&&!!m.photo);
     $('clip').innerHTML=m.yt?`<iframe src="https://www.youtube-nocookie.com/embed/${m.yt}?rel=0&playsinline=1" title="Vidéo : ${m.n}" allow="fullscreen; encrypted-media" allowfullscreen></iframe>`:m.video?`<video src="${m.video}" controls playsinline preload="metadata"></video>`:m.photo?`<img src="${photo(m,1)}" alt="${m.n}, la machine de la salle">`:'';
     $('fn').textContent=m.n;$('fm').textContent=m.m;muscles(m.id);$('fr').innerHTML=li(m.r);$('fe').innerHTML=li(m.e);$('fx').innerHTML=li(m.x);$('fqr').innerHTML=qr(m.id);options(m);$('film').setAttribute('aria-label','Démonstration : '+m.n);icon();frame();if(playing&&!m.photo&&(!was||was.photo))start();if(m!==was)passage(S)}
@@ -279,6 +279,12 @@ function actusUI(){
   $('point').hidden=$('annonce').hidden=!neuves.length;if(neuves.length)$('annt').textContent=neuves[0].titre;
   document.querySelector('nav [data-go=actus]').setAttribute('aria-label',neuves.length?`Actus, ${neuves.length} nouvelle${neuves.length>1?'s':''}`:'Actus')}
 // ouvrir la rubrique éteint le point rouge ; « Nouveau » reste visible jusqu'à la prochaine visite
+// point rouge sur Galerie tant que des photos n'ont pas été vues
+let vuesPh=[];try{vuesPh=JSON.parse(localStorage.getItem('bdg-photos'))||[]}catch(e){}
+function photosUI(lu){
+  if(lu){vuesPh=GALERIE.map(p=>p.src);garde('bdg-photos',vuesPh)}
+  const n=GALERIE.filter(p=>!vuesPh.includes(p.src)).length;$('pointg').hidden=!n;
+  document.querySelector('nav [data-go=galerie]').setAttribute('aria-label',n?`Galerie, ${n} nouvelle${n>1?'s':''} photo${n>1?'s':''}`:'Galerie')}
 function actusLues(){actusUI();lues=enCours().map(cleActu);garde('bdg-actus',lues);$('point').hidden=$('annonce').hidden=true}
 // ---- galerie : photos écrites dans galerie.js, choix créés d'après leurs dates et leurs albums
 let gouv=new Set(),galb='',gmoi='',grec=true,gvue=[],gn=0;
