@@ -281,7 +281,7 @@ function actusUI(){
 // ouvrir la rubrique éteint le point rouge ; « Nouveau » reste visible jusqu'à la prochaine visite
 function actusLues(){actusUI();lues=enCours().map(cleActu);garde('bdg-actus',lues);$('point').hidden=$('annonce').hidden=true}
 // ---- galerie : photos écrites dans galerie.js, choix créés d'après leurs dates et leurs albums
-let galb='',gmoi='',grec=true,gvue=[],gn=0;
+let gouv=new Set(),galb='',gmoi='',grec=true,gvue=[],gn=0;
 const moisFr=k=>{const t=new Intl.DateTimeFormat('fr-CH',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(k+'-01T00:00:00Z'));return t[0].toUpperCase()+t.slice(1)};
 function galerie(){
   const mois=p=>p.date.slice(0,7),uniq=f=>[...new Set(GALERIE.map(f))],choix=(id,tous,l,cur,nom,ok)=>{const e=$(id);e.innerHTML=`<option value="">${tous}</option>`+l.map(v=>`<option value="${ech(v)}"${v===cur?' selected':''}${v===cur||ok(v)?'':' disabled'}>${ech(nom(v))}</option>`).join('');e.className=cur?'act':''};
@@ -291,10 +291,12 @@ function galerie(){
   $('gcount').textContent=gvue.length?gvue.length+(gvue.length>1?' photos':' photo'):'Aucune photo pour l’instant';$('gfiltres').hidden=!GALERIE.length;$('gordre').hidden=gvue.length<2;$('gordre').textContent=grec?'Plus récentes d’abord':'Plus anciennes d’abord';
   // un titre par événement et par mois
   const gr=[];gvue.forEach((p,i)=>{const k=mois(p)+'|'+p.album;let g=gr.find(x=>x.k===k);if(!g)gr.push(g={k,p,l:[]});g.l.push([p,i])});
-  $('gliste').innerHTML=gr.map(({p,l})=>`<h3>${ech(p.album)}</h3><p class="note gm">${l.every(([q])=>q.date===p.date)?dateFr(p.date):moisFr(mois(p))}</p>${ALBUMS[p.album]?`<p class="gt">${ech(ALBUMS[p.album])}</p>`:''}<div class="gal">${l.map(([p,i])=>`<button data-photo="${i}" aria-label="${ech(p.titre||p.album)}, ouvrir en grand"><img src="${ech(p.mini||p.src)}" alt="" loading="lazy"${p.haut!=null?` style="object-position:50% ${+p.haut}%"`:''}></button>`).join('')}</div>`).join('')}
+  // cinq photos par événement, la sixième case ouvre la suite
+  $('gliste').innerHTML=gr.map(({k,p,l})=>{const tout=gouv.has(k)||l.length<7,vu=tout?l:l.slice(0,5);return`<h3>${ech(p.album)}</h3><p class="note gm">${l.every(([q])=>q.date===p.date)?dateFr(p.date):moisFr(mois(p))}</p>${ALBUMS[p.album]?`<p class="gt">${ech(ALBUMS[p.album])}</p>`:''}<div class="gal">${vu.map(([p,i])=>`<button data-photo="${i}" aria-label="${ech(p.titre||p.album)}, ouvrir en grand"><img src="${ech(p.mini||p.src)}" alt="" loading="lazy"${p.haut!=null?` style="object-position:50% ${+p.haut}%"`:''}></button>`).join('')}${tout?'':`<button class="plus" data-suite="${ech(k)}" aria-label="Voir les ${l.length-5} autres photos"><img src="${ech(l[5][0].mini||l[5][0].src)}" alt="" loading="lazy"><b>+${l.length-5}</b></button>`}</div>${gouv.has(k)&&l.length>6?`<button class="moins" data-suite="${ech(k)}">Voir moins</button>`:''}`}).join('')}
 $('galbum').onchange=e=>{galb=e.target.value;galerie()};$('gmois').onchange=e=>{gmoi=e.target.value;galerie()};$('gordre').onclick=()=>{grec=!grec;galerie()};
 function grand(n){gn=(n+gvue.length)%gvue.length;const p=gvue[gn];$('vimg').src=p.src;$('vimg').alt=p.titre||p.album;$('vt').textContent=p.titre||p.album;$('vd').textContent=[p.titre?p.album:'',dateFr(p.date),`${gn+1} sur ${gvue.length}`].filter(Boolean).join(' · ');$('vav').hidden=$('vap').hidden=gvue.length<2}
-$('gliste').onclick=e=>{const b=e.target.closest('[data-photo]');if(b){grand(+b.dataset.photo);$('visio').showModal();history.pushState({photo:1},'')}};
+$('gliste').onclick=e=>{const s=e.target.closest('[data-suite]');if(s){const k=s.dataset.suite,o=gouv.delete(k);if(!o)gouv.add(k);const n=[...$('gliste').querySelectorAll('.gal')].indexOf(s.closest('.gal')||s.previousElementSibling);galerie();const g=$('gliste').querySelectorAll('.gal')[n];if(o)g.previousElementSibling.scrollIntoView({block:'center'});else g.children[5].focus({preventScroll:true});return}
+  const b=e.target.closest('[data-photo]');if(b){grand(+b.dataset.photo);$('visio').showModal();history.pushState({photo:1},'')}};
 $('vav').onclick=()=>grand(gn-1);$('vap').onclick=()=>grand(gn+1);
 // le bouton « retour » du téléphone ferme la photo sans quitter la galerie
 const vfermer=()=>history.back();$('vferme').onclick=vfermer;$('visio').addEventListener('cancel',e=>{e.preventDefault();vfermer()});addEventListener('popstate',()=>{if($('visio').open)$('visio').close()});

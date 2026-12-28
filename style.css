@@ -148,3 +148,5 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}#actus,#favs,#s
 #vimg{max-width:100%;max-height:100%;min-height:0;object-fit:contain;-webkit-user-drag:none;user-select:none}#vleg{width:100%;text-align:center;padding:14px 20px calc(24px + env(safe-area-inset-bottom,0px))}#vleg b{display:block;font:700 23px/1.2 var(--cond)}#vleg small{font-size:14px;color:var(--soft)}
 #vferme,#vav,#vap{position:absolute;z-index:1;width:50px;height:50px;padding:0;border-radius:50%;background:#0009;display:grid;place-items:center}#visio button svg{width:24px;fill:none;stroke:#fff;stroke-width:2.600;stroke-linecap:round;stroke-linejoin:round}#vferme{right:12px;top:calc(12px + env(safe-area-inset-top,0px))}#vav{left:10px;top:46%}#vap{right:10px;top:46%}
 .gt{margin:-2px 0 14px;color:#d6d8dc}
+.gal .plus::after{content:"";position:absolute;inset:0;background:#0b0a0bb8}.gal .plus b{position:absolute;inset:0;z-index:1;display:grid;place-items:center;font:400 34px Anton,Impact,sans-serif;color:#fff}
+.moins{display:block;margin:10px auto 0;padding:0 20px;border-radius:22px;background:#232226;font:700 17px var(--cond)}
