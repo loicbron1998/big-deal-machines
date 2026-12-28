@@ -150,3 +150,8 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}#actus,#favs,#s
 .gt{margin:-2px 0 14px;color:#d6d8dc}
 .gal .plus::after{content:"";position:absolute;inset:0;background:#0b0a0bb8}.gal .plus b{position:absolute;inset:0;z-index:1;display:grid;place-items:center;font:400 34px Anton,Impact,sans-serif;color:#fff}
 .moins{display:block;margin:10px auto 0;padding:0 20px;border-radius:22px;background:#232226;font:700 17px var(--cond)}
+/* une publication = un cadre */
+#gliste{display:grid;gap:26px;margin-top:6px}.pub{padding:14px;border-radius:28px;background:linear-gradient(#26252a,#17161a);box-shadow:inset 0 0 0 1px #ffffff1c,0 12px 28px #0009;scroll-margin-top:14px}
+.pub header{display:flex;align-items:center;gap:14px;margin-bottom:14px}.pub h2{font-size:25px;line-height:1.1;overflow-wrap:anywhere}.pub header p{margin-top:3px;font-size:14px;color:var(--soft)}
+.jour{flex:none;width:60px;height:62px;border-radius:18px;display:grid;align-content:center;justify-items:center;background:linear-gradient(#ff3226,#c70f08);font:700 15px/1 var(--cond);text-transform:uppercase}.jour b{font:400 27px/1.1 Anton,Impact,sans-serif}
+.pub .gt{margin:0 2px 14px}.pub .moins{background:#34333a}
