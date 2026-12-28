@@ -234,6 +234,13 @@ function passage(dlg){
   gt=setTimeout(()=>{dlg.classList.remove('wait');gt=setTimeout(()=>{G.hidePopover();ga.forEach(a=>a.cancel());ga=[]},D*.55)},D*.45);
 }
 let under='',vue='',avant='machines',retour=false;
+// changement d'onglet : les éléments visibles montent l'un après l'autre
+function monte(z){
+  if(calm.matches)return;const bas=innerHeight;
+  [...z.querySelectorAll('.tete>*,.lead>*,.annonce,.finder,.pad>*,.grid>*,#actul>*,#evl>*,.rien,.pub>*')]
+    .filter(e=>!e.matches('.grid,#gliste,#snews,#sev')&&e.offsetParent&&e.getBoundingClientRect().top<bas).slice(0,14)
+    .forEach((e,i)=>e.animate([{opacity:0,transform:'translateY(34px)'},{opacity:1,transform:'none'}],{duration:380,delay:Math.min(i,9)*32,easing:'cubic-bezier(.2,.8,.25,1)',fill:'backwards'}));
+}
 function route(){
   const h=location.hash.slice(1),m=by(h),was=cur;cur=m||null;
   // Contact est une fenêtre : l'onglet ouvert derrière ne change pas
@@ -241,10 +248,8 @@ function route(){
   if(ct){if(!K.open)K.showModal();K.scrollTop=0}else if(K.open)K.close();
   const v=under==='scanner'?'scan':under==='favoris'?'favs':under==='galerie'||under==='story'||under==='actus'?under:'home',S=$('fiche');
   for(const s of['home','scan','actus','favs','story','galerie'])$(s).hidden=s!==v;if(v!=='favs')avant=v==='home'||v==='scan'?'machines':v;
-  // changement d'onglet : le contenu arrive du côté où l'on va
   const T=['home','actus','story','galerie','favs'],nav=document.querySelector('nav');nav.classList.toggle('fixe',!vue||vue==='favs');nav.classList.toggle('sans',v==='favs');if(v!=='favs')nav.style.setProperty('--i',Math.max(0,T.indexOf(v)));
-  if(vue&&v!==vue&&!calm.matches){const d=T.indexOf(v)>T.indexOf(vue)?1:-1;$(v).animate([{opacity:0,transform:`translateX(${d*36}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.3,1)'})}
-  const entre=v!==vue;vue=v;
+  const entre=v!==vue,bouge=vue&&entre;vue=v;
   if(!m){$('clip').innerHTML='';if(S.open)S.close()}
   document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.go===(v==='favs'||v==='galerie'||v==='story'||v==='actus'?v:'machines');on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
   // après une fiche, on ne rallume pas seul : le même code serait relu aussitôt
@@ -253,7 +258,7 @@ function route(){
     $('clip').innerHTML=m.yt?`<iframe src="https://www.youtube-nocookie.com/embed/${m.yt}?rel=0&playsinline=1" title="Vidéo : ${m.n}" allow="fullscreen; encrypted-media" allowfullscreen></iframe>`:m.video?`<video src="${m.video}" controls playsinline preload="metadata"></video>`:m.photo?`<img src="${photo(m,1)}" alt="${m.n}, la machine de la salle">`:'';
     $('fn').textContent=m.n;$('fm').textContent=m.m;muscles(m.id);$('fr').innerHTML=li(m.r);$('fe').innerHTML=li(m.e);$('fx').innerHTML=li(m.x);$('fqr').innerHTML=qr(m.id);options(m);$('film').setAttribute('aria-label','Démonstration : '+m.n);icon();frame();if(playing&&!m.photo&&(!was||was.photo))start();if(m!==was)passage(S)}
   else if(!was&&!ct&&!retour)$('view').scrollTop=0;
-  retour=ct;
+  retour=ct;if(bouge&&!m)monte($(v));
 }
 const go=h=>{if(location.hash.slice(1)===h)route();else location.hash=h};
 document.addEventListener('click',e=>{
@@ -305,7 +310,7 @@ function actusPoints(){
 function actusSeg(k){aseg=k;const cle=nonLus()[k].map(k==='ev'?cleEv:cleActu),ok=[...enCours().map(cleActu),...aVenir().map(cleEv)];lues=[...lues.filter(x=>ok.includes(x)),...cle];garde('bdg-actus',lues);actusPoints()}
 // en arrivant : les événements d'abord s'il y en a un nouveau, comme dans le bandeau
 function actusLues(){actusUI();actusSeg(nonLus().ev.length?'ev':'news')}
-$('aseg').onclick=e=>{const b=e.target.closest('button');if(b)actusSeg(b.dataset.s)};
+$('aseg').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.s!==aseg){actusSeg(b.dataset.s);monte($(b.dataset.s==='ev'?'sev':'snews'))}};
 // ---- galerie : photos écrites dans galerie.js, choix créés d'après leurs dates et leurs albums
 let gouv=new Set(),galb='',gmoi='',grec=true,gvue=[],gn=0;
 const moisFr=k=>{const t=new Intl.DateTimeFormat('fr-CH',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(k+'-01T00:00:00Z'));return t[0].toUpperCase()+t.slice(1)};
