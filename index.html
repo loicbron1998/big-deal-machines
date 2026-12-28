@@ -23,7 +23,7 @@
   <div class="hero" role="img" aria-label="Le gorille Big Deal Gym peint sur le mur de la salle"><span>Version d’essai</span><em class="etat"></em></div>
   <div class="lead"><h1>À toi de jouer</h1><p>Scanne le QR code d’une machine pour accéder à ses informations : mouvement, muscles et conseils.</p>
   <button class="inst" id="inst" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Installer l’app sur mon téléphone</button></div>
-  <button class="annonce" id="annonce" data-go="actus" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3.500l8.500 5V5L7.500 10zM19.500 9.500a4 4 0 0 1 0 5M8 14l1 6h2.500"/></svg><span><small>Actualité</small><b id="annt"></b></span><svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button class="annonce" id="annonce" data-go="actus" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3.500l8.500 5V5L7.500 10zM19.500 9.500a4 4 0 0 1 0 5M8 14l1 6h2.500"/></svg><span><small id="annk">Actualité</small><b id="annt"></b></span><svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
   <div class="pad">
     <h3 class="tous">Tous les exercices</h3>
     <input id="q" type="search" placeholder="Chercher un exercice ou un muscle" aria-label="Chercher un exercice ou un muscle">
@@ -44,6 +44,9 @@
 </section>
 
 <section id="actus" hidden><div class="tete"><h1>Actualités</h1><p>Ce qui se passe à la salle.</p></div><div class="pad">
+  <h3 class="evt">Événements à venir</h3>
+  <p id="noev" class="vide2">Rien de prévu pour l’instant. Le prochain événement s’affichera ici.</p><div id="evl"></div>
+  <h3>Les nouvelles</h3>
   <div class="rien" id="noactu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3.500l8.500 5V5L7.500 10zM19.500 9.500a4 4 0 0 1 0 5M8 14l1 6h2.500"/></svg><b>Rien de neuf pour l’instant</b><p>Les nouvelles de la salle s’afficheront ici.</p></div>
   <div id="actul"></div>
 </div></section>

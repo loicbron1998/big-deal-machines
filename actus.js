@@ -14,6 +14,12 @@ const ACTUS=[
  texte:'Cinq nouvelles machines pour les fessiers et les ischios t’attendent à la salle. Touche une photo pour ouvrir sa fiche.\nDes vidéos explicatives pour chaque machine arriveront dans les prochaines semaines.',
  machines:['hip-thrust-guide','hip-extension','hip-thrust-debout','kickback-pendulum','rdl-fentes-bulgares']},
 ];
+// Les événements à venir, en haut de la rubrique. Chacun disparaît tout seul le lendemain.
+//   {id:'soiree-membres', date:'2027-02-14', debut:'18:30', fin:'21:00', titre:'Soirée des membres', texte:'Grillades et musique.'},
+// id : sans espace ni accent, unique. Facultatif : debut, fin, lieu, photo, lien + bouton, viens:false pour enlever « Je viens »
+// Après un ajout ou un changement : node agenda/creer.js (prépare le fichier « Ajouter au calendrier »)
+const EVENEMENTS=[
+];
 // Jours de fermeture : l'app affiche alors « Fermé aujourd'hui ». Exemple : ['2027-01-01','2027-04-04']
 const FERMETURES=[
 ];

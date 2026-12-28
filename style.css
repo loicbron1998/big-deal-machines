@@ -158,3 +158,7 @@ main{position:relative}.mesfav{position:absolute;z-index:2;right:12px;top:12px;h
 .mesfav b{min-width:23px;height:23px;margin-right:-6px;padding:0 6px;border-radius:12px;background:#fff;color:#c70f08;font:700 15px/23px var(--cond);letter-spacing:0;text-align:center}.mesfav b[hidden]{display:none}
 .hero span{right:auto;left:16px;top:46px}nav::before{transition:transform .32s cubic-bezier(.3,.8,.3,1),opacity .2s}nav.sans::before{opacity:0}
 @media(max-width:345px){.mesfav{padding:0 14px 0 11px;gap:5px;font-size:16px;letter-spacing:0;right:8px}.mesfav svg{width:19px}}
+/* événements à venir */
+#actus h3.evt{margin-top:4px}#evl{display:grid;gap:14px}.evh{display:flex;align-items:center;gap:14px}.actu .evh h2{margin:3px 0 0}
+.jour{flex:none;width:62px;height:66px;border-radius:19px;display:grid;align-content:center;justify-items:center;background:linear-gradient(#ff3226,#c70f08);font:700 15px/1 var(--cond);text-transform:uppercase}.jour b{font:400 29px/1.1 Anton,Impact,sans-serif}
+.actu .quand{margin:14px 0 8px;font-weight:600;color:#fff}.ev .inst{margin-top:10px}

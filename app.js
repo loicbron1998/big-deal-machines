@@ -273,19 +273,29 @@ const dateFr=d=>new Intl.DateTimeFormat('fr-CH',{day:'numeric',month:'long',year
 let lues=[];try{lues=JSON.parse(localStorage.getItem('bdg-actus'))||[]}catch(e){}
 const ech=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const lienSur=u=>/^(https:\/\/|tel:|mailto:)/.test(u||'')?u:'';
+// événements : du plus proche au plus lointain, retirés le lendemain
+const aVenir=()=>typeof EVENEMENTS==='undefined'?[]:EVENEMENTS.filter(e=>e.date>=suisse()).sort((a,b)=>a.date+(a.debut||'')<b.date+(b.debut||'')?-1:1),cleEv=e=>'ev|'+e.id+'|'+e.date+'|'+(e.debut||'');
+const dansJ=d=>{const n=Math.round((Date.parse(d)-Date.parse(suisse()))/864e5);return n===0?'Aujourd’hui':n===1?'Demain':`Dans ${n} jours`};
+const hFr=h=>{const[a,b]=h.split(':');return +a+'\u00a0h'+(b==='00'?'':'\u00a0'+b)};
+function evCarte(e,neuf){
+  const d=new Date(e.date+'T00:00:00Z'),f=o=>new Intl.DateTimeFormat('fr-CH',{...o,timeZone:'UTC'}).format(d),jour=f({weekday:'long'}),h=e.debut?(e.fin?`de ${hFr(e.debut)} à ${hFr(e.fin)}`:`dès ${hFr(e.debut)}`):'';
+  return`<article class="actu ev">${e.photo?`<img src="${ech(e.photo)}" alt="" loading="lazy">`:''}<div><div class="evh"><div class="jour" aria-hidden="true"><b>${d.getUTCDate()}</b>${f({month:'short'}).replace('.','')}</div><div><small>${dansJ(e.date)}${neuf?'<em>Nouveau</em>':''}</small><h2>${ech(e.titre)}</h2></div></div>
+  <p class="quand">${jour[0].toUpperCase()+jour.slice(1)} ${dateFr(e.date)}${h?', '+h:''}${e.lieu?'<br>'+ech(e.lieu):''}</p>${e.texte?`<p>${ech(e.texte).replace(/\n/g,'<br>')}</p>`:''}
+  ${e.viens===false?'':`<a class="cta" href="${ech('https://wa.me/41763962164?text='+encodeURIComponent(`Bonjour, je viens à « ${e.titre} » le ${dateFr(e.date)}.`))}" target="_blank" rel="noopener">Je viens</a>`}<a class="inst" href="agenda/${ech(e.id)}.ics">Ajouter à mon calendrier</a>${lienSur(e.lien)?`<a class="inst" href="${ech(e.lien)}" target="_blank" rel="noopener">${ech(e.bouton||'En savoir plus')}</a>`:''}</div></article>`}
 function actusUI(){
-  const l=enCours(),neuves=l.filter(a=>!lues.includes(cleActu(a)));$('noactu').hidden=l.length>0;
+  const l=enCours(),ev=aVenir(),nev=ev.filter(e=>!lues.includes(cleEv(e))),neuves=l.filter(a=>!lues.includes(cleActu(a))),n=neuves.length+nev.length;
+  $('noev').hidden=ev.length>0;$('evl').innerHTML=ev.map(e=>evCarte(e,nev.includes(e))).join('');$('noactu').hidden=l.length>0;
   $('actul').innerHTML=l.map(a=>`<article class="actu">${a.photo?`<img src="${ech(a.photo)}" alt="" loading="lazy">`:''}<div><small>${dateFr(a.date)}${neuves.includes(a)?'<em>Nouveau</em>':''}</small><h2>${ech(a.titre)}</h2><p>${ech(a.texte||'').replace(/\n/g,'<br>')}</p>${a.machines?`<div class="machs">${a.machines.map(by).filter(m=>m&&m.photo).map((m,i)=>`<button data-go="${m.id}"><img src="${photo(m,!i)}" alt="" loading="lazy"><b>${m.n}</b></button>`).join('')}</div>`:''}${lienSur(a.lien)?`<a class="cta" href="${ech(a.lien)}" target="_blank" rel="noopener">${ech(a.bouton||'En savoir plus')}</a>`:''}</div></article>`).join('');
-  $('point').hidden=$('annonce').hidden=!neuves.length;if(neuves.length)$('annt').textContent=neuves[0].titre;
-  document.querySelector('nav [data-go=actus]').setAttribute('aria-label',neuves.length?`Actus, ${neuves.length} nouvelle${neuves.length>1?'s':''}`:'Actus')}
-// ouvrir la rubrique éteint le point rouge ; « Nouveau » reste visible jusqu'à la prochaine visite
+  $('point').hidden=$('annonce').hidden=!n;if(n){$('annk').textContent=nev[0]?'Événement · '+dansJ(nev[0].date).toLowerCase():'Actualité';$('annt').textContent=(nev[0]||neuves[0]).titre}
+  document.querySelector('nav [data-go=actus]').setAttribute('aria-label',n?`Actus, ${n} nouvelle${n>1?'s':''}`:'Actus')}
 // point rouge sur Galerie tant que des photos n'ont pas été vues
 let vuesPh=[];try{vuesPh=JSON.parse(localStorage.getItem('bdg-photos'))||[]}catch(e){}
 function photosUI(lu){
   if(lu){vuesPh=GALERIE.map(p=>p.src);garde('bdg-photos',vuesPh)}
   const n=GALERIE.filter(p=>!vuesPh.includes(p.src)).length;$('pointg').hidden=!n;
   document.querySelector('nav [data-go=galerie]').setAttribute('aria-label',n?`Galerie, ${n} nouvelle${n>1?'s':''} photo${n>1?'s':''}`:'Galerie')}
-function actusLues(){actusUI();lues=enCours().map(cleActu);garde('bdg-actus',lues);$('point').hidden=$('annonce').hidden=true}
+// ouvrir la rubrique éteint le point rouge ; « Nouveau » reste visible jusqu'à la prochaine visite
+function actusLues(){actusUI();lues=[...enCours().map(cleActu),...aVenir().map(cleEv)];garde('bdg-actus',lues);$('point').hidden=$('annonce').hidden=true}
 // ---- galerie : photos écrites dans galerie.js, choix créés d'après leurs dates et leurs albums
 let gouv=new Set(),galb='',gmoi='',grec=true,gvue=[],gn=0;
 const moisFr=k=>{const t=new Intl.DateTimeFormat('fr-CH',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(k+'-01T00:00:00Z'));return t[0].toUpperCase()+t.slice(1)};

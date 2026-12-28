@@ -10,6 +10,7 @@ Aucun serveur, aucun compte. Les favoris restent sur le téléphone et les image
 - **Photos des machines** : `images/machines/<id>.webp` et `<id>-p.webp`, avec `photo:1` dans `exercices.js`. Une vidéo ajoutée plus tard prend la place de la photo.
 - **Galerie** : `galerie.js`, une ligne par photo. Les listes « Événement » et « Période » se créent toutes seules. Les photos vont dans `images/galerie/`. Un point rouge s’affiche sur l’onglet tant que les nouvelles photos n’ont pas été vues.
 - **Actualités et jours de fermeture** : `actus.js`, avec le modèle à copier en haut du fichier. Les photos vont dans `images/actus/`.
+- **Événements à venir** : `EVENEMENTS` dans `actus.js`, puis `node agenda/creer.js` pour créer les fichiers du calendrier.
 - **Favoris, notes, derniers vus** : gardés sur le téléphone du client (`localStorage`), jamais envoyés.
 - **Horaires** : `OUVRE` et `FERME` à la fin de `app.js`, et le texte de l'onglet Contact dans `index.html`.
 - **Stickers de l'onglet Story** : `story.js`. Les images sont créées sur le téléphone, rien n'est envoyé.
