@@ -167,3 +167,4 @@ nav [aria-current] i{display:none}
 #home .pad{padding-top:12px}#home #q{height:44px}#home .filters{margin:8px 0 0;gap:8px}#home .sel select{height:44px;margin:0}#home .res{min-height:44px;margin:2px 0 0}#home .res h3{margin:0}
 .hero{background-position:50% 5%}.hero::after{background:linear-gradient(#0009,#0000 26%,#0b0a0b00 45%,#0b0a0be6 74%,#0b0a0b 88%)}#home .lead p{font-size:14.500px;letter-spacing:-.12px}
 @media(max-width:365px){#home .sel select{padding:0 30px 0 14px;font-size:17px;background-position:right 11px center}}
+#home .pad{padding-top:14px}#home .annonce{margin-top:18px}#home .annonce[hidden]+.pad{padding-top:22px}
