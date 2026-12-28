@@ -44,11 +44,13 @@
 </section>
 
 <section id="actus" hidden><div class="tete"><h1>Actualités</h1><p>Ce qui se passe à la salle.</p></div><div class="pad">
-  <h3 class="evt">Événements à venir</h3>
-  <p id="noev" class="vide2">Rien de prévu pour l’instant. Le prochain événement s’affichera ici.</p><div id="evl"></div>
-  <h3>Les nouvelles</h3>
-  <div class="rien" id="noactu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3.500l8.500 5V5L7.500 10zM19.500 9.500a4 4 0 0 1 0 5M8 14l1 6h2.500"/></svg><b>Rien de neuf pour l’instant</b><p>Les nouvelles de la salle s’afficheront ici.</p></div>
-  <div id="actul"></div>
+  <div class="fonds" id="aseg" role="group" aria-label="Rubrique"><button data-s="news">Nouvelles<i hidden></i></button><button data-s="ev">Événements à venir<i hidden></i></button></div>
+  <div id="snews">
+    <div class="rien" id="noactu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3.500l8.500 5V5L7.500 10zM19.500 9.500a4 4 0 0 1 0 5M8 14l1 6h2.500"/></svg><b>Rien de neuf pour l’instant</b><p>Les nouvelles de la salle s’afficheront ici.</p></div>
+  <div id="actul"></div></div>
+  <div id="sev" hidden>
+    <div class="rien" id="noev"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="5" width="17" height="15.500" rx="3.500"/><path d="M3.500 10h17M8 2.800V6.500M16 2.800V6.500"/></svg><b>Rien de prévu pour l’instant</b><p>Le prochain événement s’affichera ici.</p></div>
+  <div id="evl"></div></div>
 </div></section>
 
 <section id="favs" hidden><div class="tete"><h1>Mes favoris</h1><p>Tes exercices préférés et les derniers vus.</p></div><div class="pad">

@@ -244,11 +244,11 @@ function route(){
   // changement d'onglet : le contenu arrive du côté où l'on va
   const T=['home','actus','story','galerie','favs'],nav=document.querySelector('nav');nav.classList.toggle('fixe',!vue||vue==='favs');nav.classList.toggle('sans',v==='favs');if(v!=='favs')nav.style.setProperty('--i',Math.max(0,T.indexOf(v)));
   if(vue&&v!==vue&&!calm.matches){const d=T.indexOf(v)>T.indexOf(vue)?1:-1;$(v).animate([{opacity:0,transform:`translateX(${d*36}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.3,1)'})}
-  vue=v;
+  const entre=v!==vue;vue=v;
   if(!m){$('clip').innerHTML='';if(S.open)S.close()}
   document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.go===(v==='favs'||v==='galerie'||v==='story'||v==='actus'?v:'machines');on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
   // après une fiche, on ne rallume pas seul : le même code serait relu aussitôt
-  if(v==='scan'&&!m&&!was&&!ct){if(!flux)allumer()}else eteindre();favUI();if(v==='actus'&&!m)actusLues();photosUI(v==='galerie'&&!m);
+  if(v==='scan'&&!m&&!was&&!ct){if(!flux)allumer()}else eteindre();favUI();if(v==='actus'&&!m&&entre)actusLues();photosUI(v==='galerie'&&!m);
   if(m){clock=0;const film=m.video||m.yt,vue_=film||m.photo;for(const x of['anim','barre'])$(x).hidden=!!vue_;$('prov').hidden=!!film;$('prov').textContent=m.photo?'La vidéo explicative de cette machine arrive bientôt.':'Animation provisoire : la vidéo tournée dans la salle prendra cette place.';$('clip').hidden=!vue_;$('clip').classList.toggle('ph',!film&&!!m.photo);
     $('clip').innerHTML=m.yt?`<iframe src="https://www.youtube-nocookie.com/embed/${m.yt}?rel=0&playsinline=1" title="Vidéo : ${m.n}" allow="fullscreen; encrypted-media" allowfullscreen></iframe>`:m.video?`<video src="${m.video}" controls playsinline preload="metadata"></video>`:m.photo?`<img src="${photo(m,1)}" alt="${m.n}, la machine de la salle">`:'';
     $('fn').textContent=m.n;$('fm').textContent=m.m;muscles(m.id);$('fr').innerHTML=li(m.r);$('fe').innerHTML=li(m.e);$('fx').innerHTML=li(m.x);$('fqr').innerHTML=qr(m.id);options(m);$('film').setAttribute('aria-label','Démonstration : '+m.n);icon();frame();if(playing&&!m.photo&&(!was||was.photo))start();if(m!==was)passage(S)}
@@ -282,20 +282,30 @@ function evCarte(e,neuf){
   return`<article class="actu ev">${e.photo?`<img src="${ech(e.photo)}" alt="" loading="lazy">`:''}<div><div class="evh"><div class="jour" aria-hidden="true"><b>${d.getUTCDate()}</b>${f({month:'short'}).replace('.','')}</div><div><small>${dansJ(e.date)}${neuf?'<em>Nouveau</em>':''}</small><h2>${ech(e.titre)}</h2></div></div>
   <p class="quand">${jour[0].toUpperCase()+jour.slice(1)} ${dateFr(e.date)}${h?', '+h:''}${e.lieu?'<br>'+ech(e.lieu):''}</p>${e.texte?`<p>${ech(e.texte).replace(/\n/g,'<br>')}</p>`:''}
   ${e.viens===false?'':`<a class="cta" href="${ech('https://wa.me/41763962164?text='+encodeURIComponent(`Bonjour, je viens à « ${e.titre} » le ${dateFr(e.date)}.`))}" target="_blank" rel="noopener">Je viens</a>`}<a class="inst" href="agenda/${ech(e.id)}.ics">Ajouter à mon calendrier</a>${lienSur(e.lien)?`<a class="inst" href="${ech(e.lien)}" target="_blank" rel="noopener">${ech(e.bouton||'En savoir plus')}</a>`:''}</div></article>`}
-function actusUI(){
-  const l=enCours(),ev=aVenir(),nev=ev.filter(e=>!lues.includes(cleEv(e))),neuves=l.filter(a=>!lues.includes(cleActu(a))),n=neuves.length+nev.length;
-  $('noev').hidden=ev.length>0;$('evl').innerHTML=ev.map(e=>evCarte(e,nev.includes(e))).join('');$('noactu').hidden=l.length>0;
-  $('actul').innerHTML=l.map(a=>`<article class="actu">${a.photo?`<img src="${ech(a.photo)}" alt="" loading="lazy">`:''}<div><small>${dateFr(a.date)}${neuves.includes(a)?'<em>Nouveau</em>':''}</small><h2>${ech(a.titre)}</h2><p>${ech(a.texte||'').replace(/\n/g,'<br>')}</p>${a.machines?`<div class="machs">${a.machines.map(by).filter(m=>m&&m.photo).map((m,i)=>`<button data-go="${m.id}"><img src="${photo(m,!i)}" alt="" loading="lazy"><b>${m.n}</b></button>`).join('')}</div>`:''}${lienSur(a.lien)?`<a class="cta" href="${ech(a.lien)}" target="_blank" rel="noopener">${ech(a.bouton||'En savoir plus')}</a>`:''}</div></article>`).join('');
-  $('point').hidden=$('annonce').hidden=!n;if(n){$('annk').textContent=nev[0]?'Événement · '+dansJ(nev[0].date).toLowerCase():'Actualité';$('annt').textContent=(nev[0]||neuves[0]).titre}
-  document.querySelector('nav [data-go=actus]').setAttribute('aria-label',n?`Actus, ${n} nouvelle${n>1?'s':''}`:'Actus')}
 // point rouge sur Galerie tant que des photos n'ont pas été vues
 let vuesPh=[];try{vuesPh=JSON.parse(localStorage.getItem('bdg-photos'))||[]}catch(e){}
 function photosUI(lu){
   if(lu){vuesPh=GALERIE.map(p=>p.src);garde('bdg-photos',vuesPh)}
   const n=GALERIE.filter(p=>!vuesPh.includes(p.src)).length;$('pointg').hidden=!n;
   document.querySelector('nav [data-go=galerie]').setAttribute('aria-label',n?`Galerie, ${n} nouvelle${n>1?'s':''} photo${n>1?'s':''}`:'Galerie')}
-// ouvrir la rubrique éteint le point rouge ; « Nouveau » reste visible jusqu'à la prochaine visite
-function actusLues(){actusUI();lues=[...enCours().map(cleActu),...aVenir().map(cleEv)];garde('bdg-actus',lues);$('point').hidden=$('annonce').hidden=true}
+const nonLus=()=>({news:enCours().filter(a=>!lues.includes(cleActu(a))),ev:aVenir().filter(e=>!lues.includes(cleEv(e)))});
+let aseg='news';
+function actusUI(){
+  const l=enCours(),ev=aVenir(),{news:neuves,ev:nev}=nonLus();
+  $('noactu').hidden=l.length>0;$('noev').hidden=ev.length>0;$('evl').innerHTML=ev.map(e=>evCarte(e,nev.includes(e))).join('');
+  $('actul').innerHTML=l.map(a=>`<article class="actu">${a.photo?`<img src="${ech(a.photo)}" alt="" loading="lazy">`:''}<div><small>${dateFr(a.date)}${neuves.includes(a)?'<em>Nouveau</em>':''}</small><h2>${ech(a.titre)}</h2><p>${ech(a.texte||'').replace(/\n/g,'<br>')}</p>${a.machines?`<div class="machs">${a.machines.map(by).filter(m=>m&&m.photo).map((m,i)=>`<button data-go="${m.id}"><img src="${photo(m,!i)}" alt="" loading="lazy"><b>${m.n}</b></button>`).join('')}</div>`:''}${lienSur(a.lien)?`<a class="cta" href="${ech(a.lien)}" target="_blank" rel="noopener">${ech(a.bouton||'En savoir plus')}</a>`:''}</div></article>`).join('');
+  actusPoints()}
+function actusPoints(){
+  const{news:neuves,ev:nev}=nonLus(),n=neuves.length+nev.length;
+  $('point').hidden=$('annonce').hidden=!n;if(n){$('annk').textContent=nev[0]?'Événement · '+dansJ(nev[0].date).toLowerCase():'Actualité';$('annt').textContent=(nev[0]||neuves[0]).titre}
+  document.querySelector('nav [data-go=actus]').setAttribute('aria-label',n?`Actus, ${n} nouvelle${n>1?'s':''}`:'Actus');
+  $('aseg').querySelectorAll('button').forEach(b=>{const k=b.dataset.s;b.setAttribute('aria-pressed',k===aseg);b.querySelector('i').hidden=!(k==='ev'?nev:neuves).length});
+  $('snews').hidden=aseg!=='news';$('sev').hidden=aseg!=='ev'}
+// ouvrir une rubrique éteint son point rouge ; « Nouveau » reste visible jusqu'à la prochaine visite
+function actusSeg(k){aseg=k;const cle=nonLus()[k].map(k==='ev'?cleEv:cleActu),ok=[...enCours().map(cleActu),...aVenir().map(cleEv)];lues=[...lues.filter(x=>ok.includes(x)),...cle];garde('bdg-actus',lues);actusPoints()}
+// en arrivant : les événements d'abord s'il y en a un nouveau, comme dans le bandeau
+function actusLues(){actusUI();actusSeg(nonLus().ev.length?'ev':'news')}
+$('aseg').onclick=e=>{const b=e.target.closest('button');if(b)actusSeg(b.dataset.s)};
 // ---- galerie : photos écrites dans galerie.js, choix créés d'après leurs dates et leurs albums
 let gouv=new Set(),galb='',gmoi='',grec=true,gvue=[],gn=0;
 const moisFr=k=>{const t=new Intl.DateTimeFormat('fr-CH',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(k+'-01T00:00:00Z'));return t[0].toUpperCase()+t.slice(1)};
