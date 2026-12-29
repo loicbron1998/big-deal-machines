@@ -154,7 +154,7 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}#actus,#favs,#s
 main{position:relative}.mesfav{position:absolute;z-index:2;right:12px;top:12px;height:50px;padding:0 20px 0 16px;border-radius:25px;display:flex;align-items:center;gap:8px;background:linear-gradient(#ff3226,#d1110a);color:#fff;font:700 18px var(--cond);text-transform:uppercase;letter-spacing:.5px;box-shadow:0 10px 26px #000c,0 4px 18px #e3120b66;transition:transform .12s}.mesfav:active{transform:scale(.98)}
 .mesfav svg{width:22px;flex:none;fill:none;stroke:#fff;stroke-width:2.5;stroke-linejoin:round}.mesfav .r,.mesfav.ret svg{display:none}.mesfav.ret .r{display:block;width:19px;stroke-width:4}
 .mesfav b{min-width:23px;height:23px;margin-right:-6px;padding:0 6px;border-radius:12px;background:#fff;color:#c70f08;font:700 15px/23px var(--cond);letter-spacing:0;text-align:center}.mesfav b[hidden]{display:none}
-.hero span{right:auto;left:16px;top:46px}nav::before{transition:transform .32s cubic-bezier(.3,.8,.3,1),opacity .2s}nav.sans::before{opacity:0}
+.hero span{right:auto;left:16px;top:46px}nav::before{transition:transform .32s cubic-bezier(.3,.8,.3,1),opacity .2s}.mesfav[hidden]{display:none}
 @media(max-width:345px){.mesfav{padding:0 14px 0 11px;gap:5px;font-size:16px;letter-spacing:0;right:8px}.mesfav svg{width:19px}}
 /* événements à venir */
 #aseg{margin-bottom:16px}#aseg button{position:relative}#aseg i{position:absolute;right:9px;top:7px;width:10px;height:10px;border-radius:50%;background:#ff3226}#aseg i[hidden]{display:none}#evl{display:grid;gap:14px}.evh{display:flex;align-items:center;gap:14px}.actu .evh h2{margin:3px 0 0}

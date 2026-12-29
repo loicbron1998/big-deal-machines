@@ -1,5 +1,5 @@
 // Garde l'app disponible hors ligne. En ligne, on prend toujours la dernière version publiée.
-const CACHE='big-deal-machines-39';
+const CACHE='big-deal-machines-40';
 const FICHIERS=["./", "style.css", "app.js", "exercices.js", "actus.js", "galerie.js", "story.js", "manifest.webmanifest", "lib/qrcode.js", "lib/jsQR.js", "images/logo.webp", "images/mot-sticker.webp", "images/logo-sticker.webp", "images/gorille-sticker.webp", "images/trait-sticker.webp", "images/mural.webp", "polices/anton-latin-400-normal.woff2", "polices/barlow-condensed-latin-600-normal.woff2", "polices/barlow-condensed-latin-700-normal.woff2", "polices/inter-latin-400-normal.woff2", "polices/inter-latin-500-normal.woff2", "polices/inter-latin-600-normal.woff2", "icones/icone-192.png", "images/machines/hip-thrust-guide-p.webp", "images/machines/hip-extension-p.webp", "images/machines/hip-thrust-debout-p.webp", "images/machines/kickback-pendulum-p.webp", "images/machines/rdl-fentes-bulgares-p.webp"];
 // les images ont leur propre réserve, gardée d'une version à l'autre
 const IMAGES='bdg-images';
