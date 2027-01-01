@@ -38,3 +38,7 @@ Tout changement sur `main` est mis en ligne automatiquement, une fois GitHub Pag
 - Enlever « Version d'essai » et la ligne `noindex` dans `index.html`.
 
 Bibliothèques incluses : jsQR (Apache 2.0), qrcode-generator (MIT). Polices : Anton, Barlow Condensed, Inter (SIL OFL).
+
+## Page de présentation
+
+`decouvrir/` : la page qui présente l'app, à lier depuis le site de la salle. Quand l'adresse change : refaire `qr.svg`, changer le lien et `og:image`, et enlever la ligne `noindex`.
