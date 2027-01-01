@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>L’application Big Deal Gym</title>
+<title>L’application | Big Deal Gym</title>
 <meta name="description" content="Scanne une machine, regarde le mouvement, garde tes exercices. Gratuit, sans compte et sans store.">
 <!-- page d'essai : à enlever quand l'app est lancée -->
 <meta name="robots" content="noindex">
@@ -15,26 +15,28 @@
 <meta property="og:image" content="https://loicbron1998.github.io/big-deal-machines/decouvrir/partage.jpg">
 <link rel="icon" href="../icones/icone-192.png">
 <style>
-@font-face{font-family:Anton;font-display:swap;src:url(../polices/anton-latin-400-normal.woff2) format('woff2')}
-@font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url(../polices/barlow-condensed-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Oswald;font-weight:200 700;font-display:swap;src:url(oswald.woff2) format('woff2')}
 @font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(../polices/inter-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(../polices/inter-latin-600-normal.woff2) format('woff2')}
-:root{color-scheme:dark;--red:#e3120b;--soft:#bdbfc4;--cond:'Barlow Condensed','Arial Narrow',sans-serif}
+:root{color-scheme:dark;--red:#dc2626;--soft:#b5b5b8;--tit:Oswald,'Arial Narrow',sans-serif}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:#0a0a0b;color:#f4f4f4;font:400 17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;margin:0;text-wrap:balance}
-h1{font-size:clamp(50px,9.2vw,104px);line-height:1.14}h2{font-size:clamp(34px,5vw,56px);line-height:1.2}
-h3{font:700 25px/1.2 var(--cond);margin:0}p{margin:0;text-wrap:pretty}
+h1,h2{font-family:var(--tit);font-weight:700;text-transform:uppercase;margin:0;text-wrap:balance}
+h1{font-size:clamp(44px,7vw,80px);line-height:1.12}h1 em{font-style:normal;color:var(--red)}h2{font-size:clamp(30px,4.2vw,46px);line-height:1.22}
+h3{font:600 21px/1.3 var(--tit);margin:0}p{margin:0;text-wrap:pretty}
 .w{max-width:1120px;margin:auto;padding-inline:max(22px,env(safe-area-inset-left))}
 a{color:inherit}:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:58px;padding:0 30px;border:0;border-radius:29px;background:linear-gradient(#ff3226,#d1110a);color:#fff;font:700 22px var(--cond);text-decoration:none;cursor:pointer;transition:transform .12s}.btn:active{transform:scale(.98)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:58px;padding:0 30px;border:0;border-radius:29px;background:var(--red);color:#fff;font:600 16px var(--tit);letter-spacing:.5px;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:transform .12s}.btn:active{transform:scale(.98)}
 .btn.n{background:#0b0b0c}.btn svg{width:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .tel{display:block;width:100%;height:auto;border-radius:38px;border:7px solid #1d1d20;box-shadow:0 0 0 2px #44454a,0 34px 70px #000c}
+/* menu du site */
+.menu{position:sticky;top:0;z-index:5;background:#0b0b0cf2;border-bottom:1px solid #ffffff14}.menu .w{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:72px;max-width:1200px}.menu>.w>a img{display:block;width:54px;height:auto}
+.menu a{text-decoration:none}.menu nav{display:flex;flex-wrap:wrap;gap:0 30px}.menu nav a{padding:12px 0;font:500 14px var(--tit);letter-spacing:.5px;text-transform:uppercase;color:var(--soft)}.menu nav a:hover,.menu nav [aria-current]{color:#fff}.menu nav [aria-current]{box-shadow:inset 0 -2px var(--red)}
+.menu .btn{min-height:50px;font-size:14px;padding:0 26px;white-space:nowrap}.menu button.ham{display:none;width:48px;height:48px;padding:12px;border:0;background:none;color:#fff}.ham svg{display:block;width:24px;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 /* haut */
 .haut{position:relative;background:#0a0a0b url(../images/mural.webp) 50% 20%/cover;isolation:isolate}
-.haut::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0a0a0bf2 30%,#0a0a0bb8),linear-gradient(#0a0a0b00 60%,#0a0a0b)}
-.haut .w{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:40px;align-items:center;padding-block:44px 70px}
-.logo{display:block;width:150px;height:auto;margin-bottom:26px}
+.haut::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0a0a0bf2 30%,#0a0a0ba8),linear-gradient(#0a0a0b00 60%,#0a0a0b)}
+.haut .w{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:40px;align-items:center;padding-block:64px 76px}
 .intro{margin:18px 0 28px;font-size:20px;color:#dcdde0;max-width:30em}
 .petit{margin-top:16px;color:var(--soft);font-size:16px}
 .duo{position:relative;padding-right:24%}.duo .b{position:absolute;right:0;top:13%;width:66%;z-index:-1;filter:brightness(.72)}
@@ -45,24 +47,25 @@ a{color:inherit}:focus-visible{outline:3px solid #fff;outline-offset:3px}
 /* QR */
 .qr{background:var(--red)}.qr .w{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:56px;align-items:center;padding-block:64px}
 .qr img{display:block;width:100%;height:auto;border-radius:30px}.qr p{margin:12px 0 20px;font-size:19px}
-.lien{display:inline-block;margin-bottom:24px;font:700 24px/1.3 var(--cond);overflow-wrap:anywhere;text-underline-offset:5px}.lien span{white-space:nowrap}.act{display:flex;flex-wrap:wrap;gap:12px}
+.lien{display:inline-block;margin-bottom:24px;font:600 21px/1.4 var(--tit);overflow-wrap:anywhere;text-underline-offset:5px}.lien span{white-space:nowrap}.act{display:flex;flex-wrap:wrap;gap:12px}
 .dit{min-height:26px;margin:10px 0 0!important;font-size:16px!important}
 /* installer */
 .inst{padding-block:84px}.deux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:34px}
 .deux>div{padding:28px 28px 30px;border-radius:30px;background:#18181b}
-ol{list-style:none;counter-reset:n;margin:18px 0 0;padding:0;display:grid;gap:14px}ol li{counter-increment:n;display:grid;grid-template-columns:36px 1fr;gap:14px;align-items:start}ol li::before{content:counter(n);height:36px;border-radius:50%;background:#2c2c31;font:700 20px/36px var(--cond);text-align:center}ol li span{padding-top:5px}
-.fin{padding:0 0 64px;text-align:center}.fin p{margin-top:26px;color:var(--soft);font-size:15px}
-@media(max-width:800px){.haut .w,.fait .w,.qr .w{grid-template-columns:minmax(0,1fr)}.haut .w{padding-block:28px 56px;gap:44px}.logo{width:118px;margin-bottom:18px}.intro{font-size:18px}.haut .btn{width:100%}.duo{max-width:370px;margin:auto;width:100%}.fait,.inst{padding-block:60px}.fait .w{gap:48px}.fait .tel{max-width:270px;margin:auto}.qr .w{gap:28px;padding-block:52px}.qr img{max-width:270px;margin:auto}.qr .w>div{text-align:center}.act{justify-content:center}.deux{grid-template-columns:minmax(0,1fr)}.tel{border-radius:32px}}
+ol{list-style:none;counter-reset:n;margin:18px 0 0;padding:0;display:grid;gap:14px}ol li{counter-increment:n;display:grid;grid-template-columns:36px 1fr;gap:14px;align-items:start}ol li::before{content:counter(n);height:36px;border-radius:50%;background:#2c2c31;font:600 17px/36px var(--tit);text-align:center}ol li span{padding-top:5px}
+.fin{padding:44px 0 52px;border-top:1px solid #ffffff14;background:#0d0d0e;color:var(--soft);font-size:15px}.fin .w{display:flex;flex-wrap:wrap;gap:22px 50px;align-items:center;justify-content:space-between}.fin img{width:64px;height:auto;display:block;margin-bottom:14px}.fin a{display:inline-block;padding:6px 0}.prive{margin-top:30px;color:var(--soft);font-size:16px}
+@media(max-width:1060px){.menu .btn{display:none}.menu button.ham{display:block}.menu nav{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;padding:10px 24px 22px;background:#0b0b0c;border-bottom:1px solid #ffffff1f}.menu nav.ouv{display:flex}.menu nav a{font-size:17px}.menu nav [aria-current]{box-shadow:none;color:#ff5c5c}}
+@media(max-width:800px){.haut .w,.fait .w,.qr .w{grid-template-columns:minmax(0,1fr)}.haut .w{padding-block:28px 56px;gap:44px}.intro{font-size:18px}.haut .btn{width:100%}.duo{max-width:370px;margin:auto;width:100%}.fait,.inst{padding-block:60px}.fait .w{gap:48px}.fait .tel{max-width:270px;margin:auto}.qr .w{gap:28px;padding-block:52px}.qr img{max-width:270px;margin:auto}.qr .w>div{text-align:center}.act{justify-content:center}.deux{grid-template-columns:minmax(0,1fr)}.tel{border-radius:32px}}
 @media(prefers-reduced-motion:no-preference){.duo>*{animation:monte .7s cubic-bezier(.2,.8,.25,1) backwards}.duo .b{animation-delay:.14s}@keyframes monte{from{opacity:0;transform:translateY(40px)}}}
 </style>
 </head>
-<body>
+<body id="top">
+<div class="menu"><div class="w"><a href="https://bigdealgym.ch/" aria-label="Retour à l’accueil du site"><img src="../images/logo.webp" width="420" height="371" alt="Big Deal Gym"></a><nav id="nav" aria-label="Menu du site"><a href="https://bigdealgym.ch/#concept">Concept</a><a href="https://bigdealgym.ch/#tarifs">Tarifs</a><a href="https://bigdealgym.ch/#apropos">Le coach</a><a href="https://bigdealgym.ch/#coaching">Coaching</a><a href="https://bigdealgym.ch/#galerie">Galerie</a><a href="https://bigdealgym.ch/#avancement">Avancement</a><a href="https://bigdealgym.ch/#boutique">Boutique</a><a href="#top" aria-current="page">Application</a><a href="https://bigdealgym.ch/#infos">Contact</a></nav><a class="btn" href="https://wa.me/41763962164" target="_blank" rel="noopener">Réserve ta séance</a><button class="ham" id="ham" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button></div></div>
 <header class="haut"><div class="w">
   <div>
-    <img class="logo" src="../images/logo.webp" width="420" height="371" alt="Big Deal Gym">
-    <h1>La salle dans ta poche</h1>
+    <h1>La salle <em>dans ta poche.</em></h1>
     <p class="intro">Scanne le QR code d’une machine et tu sais quoi faire : le mouvement, les muscles et les erreurs à éviter.</p>
-    <a class="btn" href="../">Ouvrir l’application</a>
+    <a class="btn" href="https://loicbron1998.github.io/big-deal-machines/">Ouvrir l’application</a>
     <p class="petit">Gratuit, sans compte et sans store.</p>
   </div>
   <div class="duo"><img class="tel" src="accueil.webp" width="585" height="1170" alt="L’accueil de l’application avec la liste des exercices"><img class="tel b" src="fiche.webp" width="585" height="1170" alt="La fiche d’une machine"></div>
@@ -86,7 +89,7 @@ ol{list-style:none;counter-reset:n;margin:18px 0 0;padding:0;display:grid;gap:14
     <h2>Scanne et c’est parti</h2>
     <p>Vise le QR code avec l’appareil photo de ton natel, ou passe par le lien.</p>
     <a class="lien" id="lien" href="https://loicbron1998.github.io/big-deal-machines/"><span>loicbron1998.github.io/</span><wbr><span>big-deal-machines</span></a>
-    <div class="act"><a class="btn n" href="../">Ouvrir l’application</a><button class="btn n" id="part"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.500M8 7l4-3.500L16 7M6 11H5v9.500h14V11h-1"/></svg>Partager le lien</button></div>
+    <div class="act"><a class="btn n" href="https://loicbron1998.github.io/big-deal-machines/">Ouvrir l’application</a><button class="btn n" id="part"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.500M8 7l4-3.500L16 7M6 11H5v9.500h14V11h-1"/></svg>Partager le lien</button></div>
     <p class="dit" id="dit" role="status"></p>
   </div>
 </div></section>
@@ -96,10 +99,12 @@ ol{list-style:none;counter-reset:n;margin:18px 0 0;padding:0;display:grid;gap:14
     <div><h3>Sur iPhone</h3><ol><li><span>Ouvre le lien dans Safari.</span></li><li><span>Touche le bouton Partager.</span></li><li><span>Choisis « Sur l’écran d’accueil », puis « Ajouter ».</span></li></ol></div>
     <div><h3>Sur Android</h3><ol><li><span>Ouvre le lien dans Chrome.</span></li><li><span>Touche les trois points en haut à droite.</span></li><li><span>Choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».</span></li></ol></div>
   </div>
+  <p class="prive">Tes favoris et tes notes restent sur ton natel. Rien n’est envoyé à la salle.</p>
 </div></section>
 </main>
-<footer class="fin"><div class="w"><a class="btn" href="../">Ouvrir l’application</a><p>Tes favoris et tes notes restent sur ton natel. Rien n’est envoyé à la salle.</p><p>Big Deal Gym, Rue Saint-Georges 6, 2800 Delémont</p></div></footer>
+<footer class="fin"><div class="w"><div><img src="../images/logo.webp" width="420" height="371" alt=""><p>Rue Saint-Georges 6, 2800 Delémont</p></div><p>05h - 23h, tous les jours<br><a href="tel:+41763962164">076 396 21 64</a></p></div></footer>
 <script>
+{const h=document.getElementById('ham'),n=document.getElementById('nav'),f=o=>{n.classList.toggle('ouv',o);h.setAttribute('aria-expanded',o);h.setAttribute('aria-label',o?'Fermer le menu':'Ouvrir le menu')};h.onclick=()=>f(!n.classList.contains('ouv'));n.onclick=()=>f(false)}
 document.getElementById('part').onclick=async()=>{
   const url=document.getElementById('lien').href,dit=document.getElementById('dit');
   if(navigator.share)try{await navigator.share({title:'L’application Big Deal Gym',url});return}catch(e){if(e.name==='AbortError')return}

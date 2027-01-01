@@ -41,4 +41,4 @@ Bibliothèques incluses : jsQR (Apache 2.0), qrcode-generator (MIT). Polices : A
 
 ## Page de présentation
 
-`decouvrir/` : la page qui présente l'app, à lier depuis le site de la salle. Quand l'adresse change : refaire `qr.svg`, changer le lien et `og:image`, et enlever la ligne `noindex`.
+`decouvrir/` : la page qui présente l'app, à lier depuis le site de la salle. Quand l'adresse change : refaire `qr.svg`, changer le lien et `og:image`, et enlever la ligne `noindex`. Puis `python3 decouvrir/un-fichier.py` : recrée `application.html`, la même page en un seul fichier, à déposer sur bigdealgym.ch.
